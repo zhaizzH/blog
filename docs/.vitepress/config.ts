@@ -57,7 +57,6 @@ export default defineConfig({
         items: [
           { text: "清单", link: "/articleOverview" },
           { text: "追番", link: "/bangumi" },
-          { text: "网站状态", link: "https://watch.zhaizz.top/" },
           { text: "主页", link: "https://zhaizz.top/" },
         ],
       },
