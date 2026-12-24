@@ -10,8 +10,11 @@ export const theme: ThemeUserConfig = {
   description: '一个技术博客与个人知识库，涵盖开发工具学习笔记，软件安装与系统部署指南，以及个人兴趣爱好分享。',
   /** The default favicon for your site which should be a path to an image in the `public/` directory. */
   favicon: '/favicon.ico',
-  /** The default social card image for your site which should be a path to an image in the `public/` directory. */
-  socialCard: '/images/social-card.png',
+  /**
+   * 默认社交卡片图。原博客没有这张图，按要求留空（不新增资源）。
+   * 留空时不输出 og:image / twitter:image；带 heroImage 的文章仍用文章配图。
+   */
+  socialCard: '',
   /** Specify the default language for this site. */
   locale: {
     lang: 'zh-CN',
@@ -26,7 +29,8 @@ export const theme: ThemeUserConfig = {
   },
   /** Set a logo image to show in the homepage. */
   logo: {
-    src: '/src/assets/avatar.png',
+    // 直接使用头像的图床链接，不落地成本地文件
+    src: 'https://img.zhaizz.top/file/avatar/obVInnoY.png',
     alt: 'Avatar'
   },
 
@@ -63,12 +67,6 @@ export const theme: ThemeUserConfig = {
     year: `© ${new Date().getFullYear()}`,
     // year: `© 2019 - ${new Date().getFullYear()}`,
     links: [
-      // Registration link
-      {
-        title: 'Moe ICP 114514',
-        link: 'https://icp.gov.moe/?keyword=114514',
-        style: 'text-sm' // Uno/TW CSS class
-      },
       // Privacy Policy link
       {
         title: 'Site Policy',
@@ -80,7 +78,7 @@ export const theme: ThemeUserConfig = {
     credits: true,
     /** Optional details about the social media accounts for this site. */
     social: [
-      { icon: 'github', label: 'GitHub', href: 'https://github.com/cworld1/astro-theme-pure' },
+      { icon: 'github', label: 'GitHub', href: 'https://github.com/zhaizzH' },
       { icon: 'rss', label: 'RSS', href: '/rss.xml' }
     ]
   },
@@ -104,27 +102,6 @@ export const theme: ThemeUserConfig = {
 }
 
 export const integ: IntegrationUserConfig = {
-  // [Links]
-  // https://astro-pure.js.org/docs/integrations/links
-  links: {
-    // Friend logbook
-    logbook: [
-      { date: '2025-03-16', content: 'Is there a leakage?' },
-      { date: '2025-03-16', content: 'A leakage of what?' },
-      { date: '2025-03-16', content: 'I have a full seat of water, like, full of water!' },
-      { date: '2025-03-16', content: 'Must be the water.' },
-      { date: '2025-03-16', content: "Let's add that to the words of wisdom." }
-    ],
-    // Yourself link info
-    applyTip: [
-      { name: 'Name', val: theme.title },
-      { name: 'Desc', val: theme.description || 'Null' },
-      { name: 'Link', val: 'https://astro-pure.js.org/' },
-      { name: 'Avatar', val: 'https://astro-pure.js.org/favicon/favicon.ico' }
-    ],
-    // Cache avatars in `public/avatars/` to improve user experience.
-    cacheAvatar: false
-  },
   // [Search]
   pagefind: true,
   // Add a random quote to the footer (default on homepage footer)
