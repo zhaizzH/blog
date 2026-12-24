@@ -1,17 +1,33 @@
 ---
-import PageLayout from '@/layouts/CommonPage.astro'
+import { Image } from 'astro:assets'
 
-const headings = [{ depth: 2, slug: 'sponsorship', text: '赞助' }]
+import PageLayout from '@/layouts/CommonPage.astro'
+import { t } from '@/i18n'
+
+const headings = [{ depth: 2, slug: 'sponsorship', text: t.projects.sponsorship }]
 ---
 
-<PageLayout title='项目' {headings}>
+<PageLayout title={t.projects.title} {headings}>
+  {/* 贡献图直接由 ghchart.rshah.org 生成，astro:assets 在构建时抓取并落地成静态 SVG，
+      运行时零请求。尺寸 663x104 是 ghchart 输出的原始宽高。 */}
+  <p>{t.projects.activities}</p>
   <p>
-    这里之后会放一些自己做的小工具和开源项目。目前还在整理中。
+    <Image
+      src='https://ghchart.rshah.org/zhaizzH'
+      alt={t.projects.activitiesAlt}
+      width={663}
+      height={104}
+      loading='lazy'
+    />
   </p>
 
-  <h2 id='sponsorship'>赞助</h2>
   <p>
-    如果本站的内容对你有帮助，欢迎随意打赏，金额不限。你的支持是持续更新的动力。
+    {t.projects.intro}
+  </p>
+
+  <h2 id='sponsorship'>{t.projects.sponsorship}</h2>
+  <p>
+    {t.projects.sponsorshipNote}
   </p>
   <p class='text-muted-foreground'>
     赞助渠道整理中。也可以先到 <a href='https://zhaizz.top/' target='_blank' rel='noreferrer'

@@ -78,7 +78,12 @@ export const messages = {
       title: '关于'
     },
     projects: {
-      title: '项目'
+      title: '项目',
+      activities: 'GitHub Activities：',
+      activitiesAlt: 'GitHub 贡献图',
+      intro: '这里之后会放一些自己做的小工具和开源项目。目前还在整理中。',
+      sponsorship: '赞助',
+      sponsorshipNote: '如果本站的内容对你有帮助，欢迎随意打赏，金额不限。你的支持是持续更新的动力。'
     },
     terms: {
       title: '站点政策'
@@ -175,7 +180,13 @@ export const messages = {
       title: 'About'
     },
     projects: {
-      title: 'Projects'
+      title: 'Projects',
+      activities: 'GitHub Activities:',
+      activitiesAlt: 'GitHub contribution graph',
+      intro: 'Small tools and open-source projects will live here. Still tidying up.',
+      sponsorship: 'Sponsorship',
+      sponsorshipNote:
+        'If anything here helped you, a tip of any amount is welcome. It keeps the writing going.'
     },
     terms: {
       title: 'Site Policy'

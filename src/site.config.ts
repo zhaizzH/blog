@@ -55,6 +55,7 @@ export const theme: ThemeUserConfig = {
       // 归档与标签不占导航位：归档页面保留，从博客页「按年份查看全部」进入；
       // 标签页面保留，从博客页侧栏「查看全部」进入。
       { title: '博客', link: '/blog' },
+      { title: '项目', link: '/projects' },
       { title: '追番', link: '/bangumi' },
       { title: '关于', link: '/about' }
     ]
