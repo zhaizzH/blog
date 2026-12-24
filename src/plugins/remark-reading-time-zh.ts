@@ -8,6 +8,7 @@
 import { toString } from 'mdast-util-to-string'
 import type { Root } from 'mdast'
 import type { Plugin } from 'unified'
+import { visit } from 'unist-util-visit'
 
 // CJK 字符区间，与主题 reading-time 一致
 const CJK_RANGES: Array<[number, number]> = [
@@ -58,6 +59,12 @@ export const remarkReadingTimeZh: Plugin<[], Root> =
     if (data.astro?.frontmatter) {
       data.astro.frontmatter.minutesRead = `${displayed} 分钟`
       data.astro.frontmatter.words = words
+      // 标记是否含公式，决定要不要加载 KaTeX 样式（全站 0 篇有公式）
+      let hasMath = false
+      visit(tree, (node) => {
+        if (node.type === 'math' || node.type === 'inlineMath') hasMath = true
+      })
+      data.astro.frontmatter.hasMath = hasMath
     }
   }
 

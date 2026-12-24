@@ -2,9 +2,6 @@
 import type { MarkdownHeading } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
-// Plugin styles
-import 'katex/dist/katex.min.css'
-
 import { MediumZoom } from 'astro-pure/advanced'
 import { ArticleBottom, Hero } from 'astro-pure/components/pages'
 // 本地覆盖版：目录标题走 i18n
@@ -46,6 +43,10 @@ const socialImage = heroImage
   : config.socialCard
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString()
 const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--un-text-opacity))'
+
+// KaTeX 样式只在正文确实用到公式时才加载。
+// 全站 0 篇含公式，此前 77 篇文章页都白下载 7.9K CSS + 59 个字体文件。
+const hasMath = remarkPluginFrontmatter.hasMath === true
 ---
 
 <PageLayout
@@ -54,6 +55,14 @@ const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--un-tex
   back='/blog'
 >
   {!!headings.length && <TOC {headings} slot='sidebar' />}
+
+  {hasMath && <link rel='stylesheet' href='/katex/katex.min.css' slot='head' />}
+  {
+    /* 评论样式放 public 按需引用：组件内 <style> 会被 Astro 无条件内联到每页 */
+    config.integ.waline.enable && (
+      <link rel='stylesheet' href='/waline/waline.css' slot='head' />
+    )
+  }
 
   <Hero {data} {remarkPluginFrontmatter} slot='header' />
 

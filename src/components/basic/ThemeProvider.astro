@@ -1,0 +1,50 @@
+---
+/**
+ * 本地覆盖版 ThemeProvider。
+ *
+ * 主题原版 `import { Icons } from 'astro-pure/libs/icons'` 后只用 `Icons.info`，
+ * 但 icons.ts 是单个大对象字面量，Rollup 无法 tree-shake 掉其中未用到的键，
+ * 于是 40 个图标（约 43KB raw / 10.3K gzip）被塞进每个页面的脚本。
+ *
+ * 这里内联 info 图标、去掉整体 import，行为与主题一致：
+ * 主题初始化 + toast 事件监听。新增图标需求时再按需内联。
+ */
+---
+
+{/* 尽早执行，避免暗色主题闪白 */}
+<script is:inline>
+  function simpleSetTheme() {
+    let theme = localStorage.getItem('theme')
+    if (!theme || theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#0B0B10' : '#FCFCFD')
+  }
+  simpleSetTheme()
+  document.addEventListener('astro:page-load', () => simpleSetTheme())
+</script>
+
+<script>
+  import { listenThemeChange } from 'astro-pure/utils'
+
+  // 仅 toast 需要图标，只保留用到的这一个
+  const INFO_ICON =
+    '<g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m0 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16m-.01 6c.558 0 1.01.452 1.01 1.01v5.124A1 1 0 0 1 12.5 18h-.49A1.01 1.01 0 0 1 11 16.99V12a1 1 0 1 1 0-2zM12 7a1 1 0 1 1 0 2a1 1 0 0 1 0-2"/></g>'
+
+  listenThemeChange()
+
+  document.addEventListener('toast', (e) => {
+    const { message, time } = (e as CustomEvent).detail
+    const toast = document.createElement('div')
+    toast.className =
+      'animate fixed bottom-8 z-20 px-4 py-2 bg-muted text-foreground rounded-lg border shadow-lg flex items-center gap-2'
+    toast.innerHTML = `<svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor'>${INFO_ICON}</svg> <span>${message}</span>`
+    document.body.appendChild(toast)
+    setTimeout(() => {
+      toast.remove()
+    }, time || 3000)
+  })
+</script>

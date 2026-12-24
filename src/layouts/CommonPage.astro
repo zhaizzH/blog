@@ -4,6 +4,7 @@ import type { MarkdownHeading } from 'astro'
 import { TOC } from 'astro-pure/components/pages'
 import PageLayout from '@/layouts/ContentLayout.astro'
 import { Comment, PageInfo } from '@/components/waline'
+import config from '@/site-config'
 
 interface Props {
   title: string
@@ -16,6 +17,11 @@ const { title, headings, view, comment: enableComment, ...props } = Astro.props
 ---
 
 <PageLayout meta={{ title }} {...props}>
+  {
+    config.integ.waline.enable && (
+      <link rel='stylesheet' href='/waline/waline.css' slot='head' />
+    )
+  }
   {headings?.length && <TOC headings={headings} slot='sidebar' />}
 
   <Fragment slot='header'>

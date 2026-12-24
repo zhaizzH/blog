@@ -1,5 +1,7 @@
 ---
-import { Footer, ThemeProvider } from 'astro-pure/components/basic'
+import { Footer } from 'astro-pure/components/basic'
+// 本地覆盖版：只内联 toast 需要的 info 图标，避免打包 40 个未用图标
+import ThemeProvider from '@/components/basic/ThemeProvider.astro'
 // 本地覆盖版：导航文案走 i18n
 import Header from '@/components/basic/Header.astro'
 import type { SiteMeta } from 'astro-pure/types'
@@ -27,6 +29,8 @@ const {
   <head>
     <BaseHead {articleDate} {description} {ogImage} {title} />
     <ThemeProvider />
+    {/* 页面级按需样式（如仅在含公式的文章加载 KaTeX） */}
+    <slot name='head' />
   </head>
 
   <body class='flex justify-center bg-background text-foreground' {...props}>

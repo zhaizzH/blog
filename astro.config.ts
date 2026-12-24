@@ -1,4 +1,5 @@
 import { rehypeHeadingIds } from '@astrojs/markdown-remark'
+import mdx from '@astrojs/mdx'
 import AstroPureIntegration from 'astro-pure'
 import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
@@ -222,7 +223,10 @@ export default defineConfig({
   integrations: [
     // astro-pure will automatically add sitemap, mdx & unocss
     // sitemap(),
-    // mdx(),
+    // 必须显式注册：astro 6 把 markdown.gfm 标为废弃后不再写进 markdownConfig，
+    // mdx 集成的 defaults.gfm 因此变成 undefined，.mdx 里的表格会被当成普通段落。
+    // 主题检测到已有 @astrojs/mdx 就不再注册自己的那份，optimize 要自己带上。
+    mdx({ optimize: true, gfm: true }),
     AstroPureIntegration(config),
     // 必须排在 astro-pure 之后：主题会整体替换 remarkPlugins，
     // 这个集成在它之后再追加中文阅读时长
