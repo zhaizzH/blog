@@ -167,13 +167,12 @@ python astro/scripts/gen-redirects.py    # 生成映射 JSON
 | `src/content/docs/`、`src/pages/docs/` | 删除（主题自己的介绍文档） |
 | 首页 Lorem ipsum 区块 | 重写为真实首页（头像 + 简介 + 最近文章） |
 | 关于页 Lorem ipsum | 重写为真实内容 |
-| 项目页假数据 | 重写（保留 `/projects#sponsorship`，文章底部按钮依赖它） |
+| 项目页假数据 | 重写 |
 | `.github/`、`Dockerfile`、`compose.yml`、eslint/prettier 配置 | 删除（用不到） |
 | 伪友链 `public/links.json` | **未动**，正式上线前需替换 |
 
-> 文章底部的 "Buy me a cup of coffee" 按钮链接写死在
-> `node_modules/astro-pure/components/pages/Copyright.astro`，指向 `/projects#sponsorship`。
-> 所以 `/projects` 页面不能删，否则每篇文章都会产生死链。
+> 文章版权卡已改为本地覆盖版 `src/components/pages/Copyright.astro`，
+> 去掉了主题内置的 "Buy me a cup of coffee" 赞助入口。
 
 ## 部署
 

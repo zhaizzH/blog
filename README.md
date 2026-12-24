@@ -1,4 +1,4 @@
-# zhaizz's Blog
+# 宅 | zhai
 
 个人技术博客与知识库。Astro 静态生成，77 篇文章，部署在 GitHub Pages。
 
@@ -34,7 +34,7 @@ npm run preview    # 预览构建结果
 │   │   ├── tags/              # 标签
 │   │   ├── bangumi/           # 追番
 │   │   ├── about/             # 关于
-│   │   ├── projects/          # 项目与赞助
+│   │   ├── projects/          # 项目
 │   │   ├── search/            # Pagefind 搜索
 │   │   └── rss.xml.ts         # RSS
 │   ├── components/            # BaseHead、首页区块、Waline（当前关闭）

@@ -3,11 +3,9 @@ import { Image } from 'astro:assets'
 
 import PageLayout from '@/layouts/CommonPage.astro'
 import { t } from '@/i18n'
-
-const headings = [{ depth: 2, slug: 'sponsorship', text: t.projects.sponsorship }]
 ---
 
-<PageLayout title={t.projects.title} {headings}>
+<PageLayout title={t.projects.title}>
   {/* 贡献图直接由 ghchart.rshah.org 生成，astro:assets 在构建时抓取并落地成静态 SVG，
       运行时零请求。尺寸 663x104 是 ghchart 输出的原始宽高。 */}
   <p>{t.projects.activities}</p>
@@ -23,15 +21,5 @@ const headings = [{ depth: 2, slug: 'sponsorship', text: t.projects.sponsorship 
 
   <p>
     {t.projects.intro}
-  </p>
-
-  <h2 id='sponsorship'>{t.projects.sponsorship}</h2>
-  <p>
-    {t.projects.sponsorshipNote}
-  </p>
-  <p class='text-muted-foreground'>
-    赞助渠道整理中。也可以先到 <a href='https://zhaizz.top/' target='_blank' rel='noreferrer'
-      >我的主页</a
-    > 看看。
   </p>
 </PageLayout>
