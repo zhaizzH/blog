@@ -1,4 +1,4 @@
-# zzz's Blog
+# zhaizz's Blog
 
 个人技术博客与知识库。Astro 静态生成，77 篇文章，部署在 GitHub Pages。
 

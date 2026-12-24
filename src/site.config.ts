@@ -3,7 +3,7 @@ import type { CardListData, Config, IntegrationUserConfig, ThemeUserConfig } fro
 export const theme: ThemeUserConfig = {
   // [Basic]
   /** Title for your website. Will be used in metadata and as browser tab title. */
-  title: '宅宅宅的博客',
+  title: "zhaizz's Blog",
   /** Will be used in index page & copyright declaration */
   author: '宅宅宅',
   /** Description metadata for your website. Can be used in page metadata. */
@@ -52,9 +52,9 @@ export const theme: ThemeUserConfig = {
   /** Configure the header of your site. */
   header: {
     menu: [
+      // 归档与标签不占导航位：归档页面保留，从博客页「按年份查看全部」进入；
+      // 标签页面保留，从博客页侧栏「查看全部」进入。
       { title: '博客', link: '/blog' },
-      { title: '归档', link: '/archives' },
-      { title: '标签', link: '/tags' },
       { title: '追番', link: '/bangumi' },
       { title: '关于', link: '/about' }
     ]
