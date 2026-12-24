@@ -56,7 +56,6 @@ export const theme: ThemeUserConfig = {
       { title: '归档', link: '/archives' },
       { title: '标签', link: '/tags' },
       { title: '追番', link: '/bangumi' },
-      { title: '友链', link: '/links' },
       { title: '关于', link: '/about' }
     ]
   },

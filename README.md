@@ -1,108 +1,161 @@
 # zzz's Blog
 
-> 个人技术博客，基于 VitePress + Teek 主题构建，通过 GitHub Actions 自动部署到 GitHub Pages。
+个人技术博客与知识库。Astro 静态生成，77 篇文章，部署在 GitHub Pages。
 
 博客地址：[https://blog.zhaizz.top](https://blog.zhaizz.top)
 
-## 特性
+2026 年 12 月从 VitePress + Teek 迁到 Astro + [astro-theme-pure](https://astro-pure.js.org)。
 
-- **VitePress 驱动** — 使用 VitePress 1.6 作为静态站点生成器
-- **Teek 博客主题** — 集成 `vitepress-theme-teek`，提供博客风格首页、文章列表、分类/标签、归档等
-- **全屏 Banner** — 6 张背景图轮播，支持打字机风格描述文案
-- **壁纸模式** — 一键全屏沉浸式浏览
-- **文章贡献图** — 基于 ECharts 的年度文章贡献热力图（归档页）
-- **RSS 订阅** — 通过 `vitepress-plugin-rss` 生成 RSS 订阅源
-- **追番页面** — 通过 `vitepress-plugin-bangumi` 集成 Bangumi 收藏数据
-- **本地搜索** — VitePress 内置本地全文搜索，中文友好
-- **响应式设计** — 移动端适配，含独立移动端样式优化
-- **代码块增强** — 行号、折叠、语言标签、一键复制
-- **主题增强** — 布局切换、聚光灯效果
-- **站点统计** — 文章字数统计、阅读时长统计
-- **GitHub Pages 部署** — 通过 GitHub Actions 自动构建并发布到 GitHub Pages
+旧链接全部保留跳转。细节见 [MIGRATION.md](./MIGRATION.md)。
 
-## 技术栈
+## 跑起来
 
-| 工具 | 版本 |
-|------|------|
-| [VitePress](https://vitepress.dev/) | ^1.6.4 |
-| [vitepress-theme-teek](https://github.com/teek-code/vitepress-theme-teek) | 1.6.0 |
-| [Vue](https://vuejs.org/) | ^3.5.16 |
-| [ECharts](https://echarts.apache.org/) | ^5.6.0 |
-| [Sass](https://sass-lang.com/) | ^1.89.1 |
-| [vitepress-plugin-rss](https://github.com/jakubmerinsky/vitepress-plugin-rss) | ^0.4.4 |
-| [vitepress-plugin-bangumi](https://github.com/bangumi/plugins) | ^1.0.7 |
-| [npm](https://www.npmjs.com/) | 10 |
-
-## 快速开始
+需要 Node 24。
 
 ```bash
-# 安装依赖
 npm install
-
-# 启动开发服务器
-npm run docs:dev
-
-# 构建生产版本
-npm run docs:build
-
-# 本地预览构建结果
-npm run docs:preview
+npm run dev        # http://localhost:4321
+npm run build      # 输出到 dist/
+npm run preview    # 预览构建结果
 ```
 
-## 部署
-
-- **GitHub Pages（主站）**：提交代码到 `main` 分支后，GitHub Actions 自动执行构建并发布。
-  工作流配置：[.github/workflows/deploy.yml](./.github/workflows/deploy.yml)
+`npm run build` 会先跑 `astro-pure check` 和 `astro check`，类型错误会挡住构建。
 
 ## 项目结构
 
 ```
-blog/
-├── docs/
-│   ├── .vitepress/
-│   │   ├── config.ts                # VitePress 主配置
-│   │   ├── teekConfig.ts            # Teek 主题配置
-│   │   └── theme/
-│   │       ├── index.ts             # 主题入口
-│   │       ├── components/          # 自定义 Vue 组件
-│   │       │   ├── 404.vue                        # 自定义 404 页面
-│   │       │   ├── BangumiCollectionWrapper.vue   # 追番收藏列表封装
-│   │       │   ├── CalendarCard.vue               # 首页日历卡片
-│   │       │   ├── ContributeChart.vue            # 文章贡献热力图
-│   │       │   └── TeekLayoutProvider.vue         # 布局插槽编排
-│   │       └── styles/              # 自定义样式
-│   │           ├── code-bg.scss                     # 代码块背景
-│   │           ├── custom.css                       # 全局自定义样式
-│   │           ├── iframe.scss                      # iframe 样式
-│   │           └── tk-archives-responsive.css       # 归档页响应式
-│   ├── @pages/                      # 特殊页面（不参与文章分类）
-│   │   ├── archivesPage.md          # 归档页
-│   │   ├── articleOverviewPage.md   # 文章清单页
-│   │   ├── bangumiPage.md           # 追番页
-│   │   ├── categoriesPage.md        # 分类页
-│   │   ├── riskLinkPage.md          # 失效链接页
-│   │   └── tagsPage.md              # 标签页
-│   ├── 01.学习/                     # 学习笔记
-│   ├── 02.指南/                     # 指南类文章
-│   ├── public/                      # 静态资源
-│   │   ├── avatar.png               # 头像
-│   │   ├── avatar-background.png    # 头像背景
-│   │   ├── bangumi.json             # 追番缓存数据
-│   │   ├── favicon.ico              # 站点图标
-│   │   └── image/                   # 图片资源
-│   └── index.md                     # 首页
-├── .github/
-│   └── workflows/
-│       └── deploy.yml               # GitHub Actions 部署工作流
-└── package.json
+.
+├── src/
+│   ├── content/blog/          # 文章，一篇一个目录，index.mdx
+│   ├── pages/                 # 路由
+│   │   ├── index.astro        # 首页
+│   │   ├── blog/              # 文章列表 + 详情
+│   │   ├── archives/          # 归档
+│   │   ├── tags/              # 标签
+│   │   ├── bangumi/           # 追番
+│   │   ├── about/             # 关于
+│   │   ├── projects/          # 项目与赞助
+│   │   ├── search/            # Pagefind 搜索
+│   │   └── rss.xml.ts         # RSS
+│   ├── components/            # BaseHead、首页区块、Waline（当前关闭）
+│   ├── layouts/               # 页面骨架
+│   ├── plugins/               # Shiki 代码块增强、标题锚点
+│   ├── site.config.ts         # 站点配置，改标题/菜单/评论都在这
+│   └── content.config.ts      # 内容集合的 Zod schema
+├── public/                    # 静态资源，原样拷贝
+│   ├── bangumi.json           # 追番数据（138 条）
+│   └── avatar.png             # 头像
+├── scripts/                   # 迁移与校验脚本，见下文
+├── astro.config.ts            # 构建配置、旧链接跳转
+└── .github/workflows/deploy.yml
 ```
 
-## 自定义组件
+## 写文章
 
-| 组件 | 说明 |
-|------|------|
-| **ContributeChart.vue** | 归档页顶部的文章贡献热力图，基于 ECharts 实现 |
-| **CalendarCard.vue** | 首页日历卡片，展示每日写作情况 |
-| **BangumiCollectionWrapper.vue** | 追番收藏列表组件，封装 Bangumi 数据展示 |
-| **404.vue** | 自定义 404 页面 |
-| **TeekLayoutProvider.vue** | 布局插槽编排，将自定义组件注入 Teek 主题布局 |
+新建 `src/content/blog/<slug>/index.mdx`：
+
+```mdx
+---
+title: "标题，60 字以内"
+description: "摘要，160 字以内，必填"
+publishDate: 2026-12-24
+tags:
+  - git
+  - docker
+---
+
+正文。
+```
+
+`title`、`description`、`publishDate` 三个字段必填，缺一个构建就报错。这是 schema 定的，不是约定。
+
+三个坑，踩过：
+
+**别在 slug 里用点号。** `3.5mm` 会被 Astro 规范成 `35mm`。想要点号就接受路由变形。
+
+**正文别裸写花括号和尖括号。** MDX 会当成 JS 表达式和 JSX 标签。泛型写 `` `List<User>` ``，JSON 示例写 `` `{"k":1}` ``。代码块里安全。
+
+**正文开头不要再来一个 `# 标题`。** 布局已经用 frontmatter 的 `title` 渲染了 h1，重复会出现两个。
+
+提示框用主题组件，不用 VitePress 的 `:::` 语法：
+
+```mdx
+import { Aside } from 'astro-pure/user'
+
+<Aside type="tip" title="提示">
+  内容。
+</Aside>
+```
+
+`type` 可选 `note` / `tip` / `caution` / `danger`。
+
+## 迁移脚本
+
+三个脚本，都是迁移时写的，留着备用。
+
+| 脚本 | 用途 |
+| - | - |
+| `scripts/migrate-all.py` | VitePress Markdown 转 MDX，处理容器块、花括号、泛型、自动链接 |
+| `scripts/gen-redirects.py` | 从旧站 sitemap 生成旧 URL 到新 URL 的映射 |
+| `scripts/check-coverage.py` | 核对 docs/ 下的文章是否全部迁移 |
+
+```bash
+python scripts/check-coverage.py   # 检查有无遗漏
+```
+
+跑之前先确认 `docs/` 还在。这个目录已经删了，脚本只在回滚场景下有用。
+
+## 旧链接跳转
+
+89 条跳转，写在 `astro.config.ts` 的 `redirects` 里。79 条文章，10 条功能页。
+
+旧站的真实地址是文件路径，不是 permalink。`cleanUrls: true` 让 VitePress 忽略了 permalink，所以 `/study/git` 一直是 404，真实地址是 `/01.学习/02.笔记/01.Git/01.git`。跳转按真实地址生成。
+
+跳转是 Astro 原生 `redirects` 生成的静态 HTML（`meta refresh`），不是 HTTP 301。要真 301 得在 Cloudflare 侧配 Rules。
+
+## 功能取舍
+
+迁移时做了几个决定，都记在 [MIGRATION.md](./MIGRATION.md) 里。
+
+**没有分类。** 主题只有标签。原来的「学习 / 指南」两个分类已并入 tags。
+
+**评论关闭。** 主题内置 Waline，但默认指向作者的服务器。要用得自己部署一套，然后在 `src/site.config.ts` 里把 `integ.waline.enable` 改成 `true`。
+
+**社交卡片图没配。** 原博客没有这张图，不新增资源。`og:image` 在有 `heroImage` 的文章里仍然输出，其余页面不输出。
+
+**追番页是重写的。** 读 `public/bangumi.json`，按 Bangumi 的收藏状态分组，纯静态，没有客户端 JS。
+
+## 部署
+
+推 `main` 分支，GitHub Actions 自动构建并发布到 GitHub Pages。
+
+工作流：[.github/workflows/deploy.yml](./.github/workflows/deploy.yml)
+
+本地验证构建：
+
+```bash
+npm run build && npm run preview
+```
+
+## 技术栈
+
+| 工具 | 版本 |
+| - | - |
+| [Astro](https://astro.build/) | 6.4.8 |
+| [astro-theme-pure](https://astro-pure.js.org/) | 1.4.9 |
+| [UnoCSS](https://unocss.dev/) | 随主题 |
+| [Pagefind](https://pagefind.app/) | 随主题 |
+| [Shiki](https://shiki.style/) | 随主题 |
+| Node.js | 24 |
+
+搜索、代码高亮、RSS、sitemap 都由主题或 Astro 集成提供，没有额外接。
+
+## 回滚
+
+迁移前的完整状态在 git tag `pre-astro-migration`。
+
+```bash
+git checkout pre-astro-migration
+```
+
+VitePress 那套配置、Teek 主题、Vue 组件都在里面。
