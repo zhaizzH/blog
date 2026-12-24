@@ -3,9 +3,9 @@ import type { CardListData, Config, IntegrationUserConfig, ThemeUserConfig } fro
 export const theme: ThemeUserConfig = {
   // [Basic]
   /** Title for your website. Will be used in metadata and as browser tab title. */
-  title: "zzz's Blog",
+  title: '宅宅宅的博客',
   /** Will be used in index page & copyright declaration */
-  author: 'zzz',
+  author: '宅宅宅',
   /** Description metadata for your website. Can be used in page metadata. */
   description: '一个技术博客与个人知识库，涵盖开发工具学习笔记，软件安装与系统部署指南，以及个人兴趣爱好分享。',
   /** The default favicon for your site which should be a path to an image in the `public/` directory. */

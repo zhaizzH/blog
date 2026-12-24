@@ -4,6 +4,8 @@ import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
 import remarkMath from 'remark-math'
 
+import readingTimeZh from './src/integrations/reading-time-zh'
+
 // Local integrations
 import rehypeAutolinkHeadings from './src/plugins/rehype-auto-link-headings.ts'
 // Shiki
@@ -170,6 +172,8 @@ export default defineConfig({
 
   // [Markdown]
   markdown: {
+    // 注意：主题会整体替换 remarkPlugins，中文阅读时长插件改由
+    // readingTimeZh() 集成在主题之后追加，见下方 integrations。
     remarkPlugins: [remarkMath],
     rehypePlugins: [
       [rehypeKatex, {}],
@@ -219,7 +223,10 @@ export default defineConfig({
     // astro-pure will automatically add sitemap, mdx & unocss
     // sitemap(),
     // mdx(),
-    AstroPureIntegration(config)
+    AstroPureIntegration(config),
+    // 必须排在 astro-pure 之后：主题会整体替换 remarkPlugins，
+    // 这个集成在它之后再追加中文阅读时长
+    readingTimeZh()
   ],
 
   // [Experimental]
