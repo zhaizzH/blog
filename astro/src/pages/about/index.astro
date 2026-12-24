@@ -1,0 +1,36 @@
+---
+import { Button } from 'astro-pure/user'
+import PageLayout from '@/layouts/CommonPage.astro'
+import { theme } from '@/site-config'
+
+const headings = [
+  { depth: 2, slug: 'about-blog', text: '关于本站' },
+  { depth: 2, slug: 'contact', text: '联系我' }
+]
+---
+
+<PageLayout title='关于' {headings} comment>
+  <p>Developer / 折腾爱好者</p>
+  <p>
+    {theme.description}
+  </p>
+
+  <h2 id='about-blog'>关于本站</h2>
+  <p>
+    本站是一个技术博客与个人知识库，记录开发工具的学习笔记、软件的安装配置流程，以及一些个人兴趣内容。
+    内容以实用为主，写的都是自己踩过坑之后整理下来的东西。
+  </p>
+  <p>
+    早期使用 VitePress 搭建，目前正在评估迁移到 Astro。
+  </p>
+
+  <h2 id='contact'>联系我</h2>
+  <ul>
+    <li>
+      主页：<a href='https://zhaizz.top/' target='_blank' rel='noreferrer'>zhaizz.top</a>
+    </li>
+    <li>
+      GitHub：<a href='https://github.com/zhaizzH' target='_blank' rel='noreferrer'>zhaizzH</a>
+    </li>
+  </ul>
+</PageLayout>

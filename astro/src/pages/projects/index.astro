@@ -1,0 +1,21 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+
+const headings = [{ depth: 2, slug: 'sponsorship', text: '赞助' }]
+---
+
+<PageLayout title='项目' {headings}>
+  <p>
+    这里之后会放一些自己做的小工具和开源项目。目前还在整理中。
+  </p>
+
+  <h2 id='sponsorship'>赞助</h2>
+  <p>
+    如果本站的内容对你有帮助，欢迎随意打赏，金额不限。你的支持是持续更新的动力。
+  </p>
+  <p class='text-muted-foreground'>
+    赞助渠道整理中。也可以先到 <a href='https://zhaizz.top/' target='_blank' rel='noreferrer'
+      >我的主页</a
+    > 看看。
+  </p>
+</PageLayout>
