@@ -1,0 +1,135 @@
+---
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+
+export const prerender = true
+
+// 数据源沿用原 VitePress 站的 bangumi.json（vitepress-plugin-bangumi 的产物），
+// 放在 public/ 下由站点直接静态提供，构建时读取。
+const dataPath = fileURLToPath(new URL('../../../public/bangumi.json', import.meta.url))
+const bangumiData = JSON.parse(readFileSync(dataPath, 'utf8'))
+
+type BangumiSubject = {
+  name: string
+  name_cn?: string
+  date?: string
+  score?: number
+  eps?: number
+  images?: { common?: string; medium?: string; large?: string }
+  short_summary?: string
+  collection_total?: number
+}
+
+type BangumiItem = {
+  subject: BangumiSubject
+  subject_id: number
+  type: number
+  rate: number
+  ep_status: number
+  vol_status: number
+  comment?: string | null
+}
+
+const items = bangumiData as BangumiItem[]
+
+// Bangumi 的收藏类型：1 想看 / 2 看过 / 3 在看 / 4 搁置 / 5 抛弃
+const STATUS_MAP: Record<number, { label: string; hint: string }> = {
+  1: { label: '想看', hint: '计划中' },
+  2: { label: '看过', hint: '已看完' },
+  3: { label: '在看', hint: '追更中' },
+  4: { label: '搁置', hint: '暂放' },
+  5: { label: '抛弃', hint: '弃了' }
+}
+
+const GROUPS = [3, 1, 2, 4, 5]
+
+const byStatus = GROUPS.map((type) => ({
+  type,
+  ...STATUS_MAP[type],
+  list: items
+    .filter((it) => it.type === type)
+    .sort((a, b) => (b.subject.date || '').localeCompare(a.subject.date || ''))
+})).filter((g) => g.list.length > 0)
+
+const total = items.length
+
+const meta = {
+  title: '追番',
+  description: `Bangumi 追番记录，共 ${total} 部`
+}
+---
+
+<PageLayout {meta}>
+  <main class='mt-6 lg:mt-10'>
+    <div id='content-header' class='animate'>
+      <h1 class='mb-2 text-3xl font-medium'>追番</h1>
+      <p class='text-sm text-muted-foreground'>
+        共 {total} 部，数据来自 <a
+          href='https://bgm.tv/'
+          target='_blank'
+          rel='noreferrer'
+          class='text-primary hover:underline'>Bangumi</a
+        >
+      </p>
+    </div>
+
+    {
+      byStatus.map((group) => (
+        <section class='mt-10'>
+          <div class='mb-4 flex items-baseline gap-x-3'>
+            <h2 class='text-xl font-medium'>{group.label}</h2>
+            <span class='text-sm text-muted-foreground'>
+              {group.list.length} 部 · {group.hint}
+            </span>
+          </div>
+
+          <ul class='grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4'>
+            {group.list.map((item) => {
+              const cover =
+                item.subject.images?.common ||
+                item.subject.images?.medium ||
+                item.subject.images?.large
+              const title = item.subject.name_cn || item.subject.name
+              return (
+                <li class='group'>
+                  <a
+                    href={`https://bgm.tv/subject/${item.subject_id}`}
+                    target='_blank'
+                    rel='noreferrer'
+                    class='block overflow-hidden rounded-xl border bg-background transition-colors hover:border-primary'
+                  >
+                    <div class='aspect-[3/4] overflow-hidden bg-muted'>
+                      {cover ? (
+                        <img
+                          src={cover}
+                          alt={title}
+                          loading='lazy'
+                          class='size-full object-cover transition-transform duration-300 group-hover:scale-105'
+                        />
+                      ) : (
+                        <div class='flex size-full items-center justify-center text-xs text-muted-foreground'>
+                          无封面
+                        </div>
+                      )}
+                    </div>
+                    <div class='p-2.5'>
+                      <p class='line-clamp-2 text-sm font-medium leading-snug' title={title}>
+                        {title}
+                      </p>
+                      <p class='mt-1 flex items-center gap-x-2 text-xs text-muted-foreground'>
+                        <span>{item.subject.date || '未知'}</span>
+                        {item.subject.score ? <span>· {item.subject.score} 分</span> : null}
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </main>
+</PageLayout>
