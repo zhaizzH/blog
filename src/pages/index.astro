@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets'
+
+import { Quote } from 'astro-pure/advanced'
+import { PostPreview } from 'astro-pure/components/pages'
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import { Icon, Label } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Section from '@/components/home/Section.astro'
+import config from '@/site-config'
+
+const MAX_POSTS = 10
+const allPosts = await getBlogCollection()
+const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
+
+// logo 支持两种来源：远程 URL（图床）或 src/assets 下的本地文件。
+const logoSrc = config.logo.src
+const isRemoteLogo = /^https?:\/\//.test(logoSrc)
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
+)
+if (!isRemoteLogo && !images[logoSrc])
+  throw new Error(
+    `"${logoSrc}" does not exist in glob: "src/assets/*.{jpeg,jpg,png,gif,avif,webp}"`
+  )
+---
+
+<PageLayout meta={{ title: '首页' }} highlightColor='#659EB9'>
+  <main class='flex w-full flex-col items-center'>
+    <section class='animate mb-10 flex flex-col items-center gap-y-7' id='content-header'>
+      {isRemoteLogo ? (
+        <img
+          src={logoSrc}
+          alt={config.logo.alt || 'Profile'}
+          class='h-28 w-auto rounded-full border p-1'
+          loading='eager'
+          fetchpriority='high'
+        />
+      ) : (
+        <Image
+          src={images[logoSrc]()}
+          alt={config.logo.alt || 'Profile'}
+          class='h-28 w-auto rounded-full border p-1'
+          loading='eager'
+          fetchpriority='high'
+        />
+      )}
+
+      <div class='flex flex-col items-center gap-y-4'>
+        <h1 class='text-3xl font-medium'>{config.author}</h1>
+        <p class='max-w-xl text-center text-muted-foreground'>{config.description}</p>
+        <div class='flex flex-wrap justify-center gap-x-7 gap-y-3'>
+          <Label
+            title='GitHub'
+            as='a'
+            href='https://github.com/zhaizzH'
+            target='_blank'
+          >
+            <Icon name='github' class='size-5' slot='icon' />
+          </Label>
+          <Label title='RSS' as='a' href='/rss.xml'>
+            <Icon name='rss' class='size-5' slot='icon' />
+          </Label>
+        </div>
+      </div>
+    </section>
+
+    <Section title='最近文章'>
+      {/* PostPreview 渲染的是 <li>，必须放在 list-none 的列表容器里 */}
+      <ul class='flex list-none flex-col gap-y-3 ps-0'>
+        {allPostsByDate.map((post) => <PostPreview post={post} />)}
+      </ul>
+      <a href='/blog' class='mt-1 text-sm text-muted-foreground hover:text-primary'>
+        查看全部文章 →
+      </a>
+    </Section>
+
+    <section class='mt-10'>
+      <Quote />
+    </section>
+  </main>
+</PageLayout>
+
+<style>
+  /* 保持页头与列表的呼吸感 */
+  #content-header {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+title: "一加 7 Pro 刷机"
+description: "import { Aside } from 'astro-pure/user'"
+publishDate: 2026-11-10 12:00:00
+tags:
+  - "一加"
+  - "oneplus7pro"
+  - "刷机"
+  - "类原生"
+  - "TWRP"
+---
+
+import { Aside } from 'astro-pure/user'
+
+## 前言
+
+机型是一加 7 Pro（guacamole），A/B 分区。线路是 9008 救砖包 → 氢 10.0.10 → TWRP → 官改 ROM，想省电再刷内核，想玩类原生再换氧 11.0.6.1 底包。
+
+
+<Aside type="caution" title="警告">
+
+刷机有风险，操作前请备份重要数据。9008 刷机每次都会清空数据并重新锁上 Bootloader
+
+</Aside>
+
+
+## 准备工作
+
+### 工具与驱动
+
+电脑需要装好 `adb`、`fastboot` 和 9008 驱动，并下载 [一加 OnePlus 7 Pro 氢 OS 9.5 9008 线刷救砖包](https://yun.daxiaamu.com/OnePlus_Roms/%E4%B8%80%E5%8A%A0OnePlus%207%20Pro/9008%E7%BA%BF%E5%88%B7%E6%95%91%E7%A0%96%E5%8C%85%E6%B0%A2OS%209.5/)。
+
+## 刷入 9008 救砖包
+
+1. 手机关机，按住 **音量上 + 音量下** 进入 9008 模式
+2. 连接电脑，运行下载包内的程序刷入
+3. 等待刷入完成，手机会自动重启
+
+每次 9008 刷完后 Bootloader 都会重新锁上，需要重新解锁。
+
+## 解锁 Bootloader
+
+1. 开机进入 **开发者选项**，打开 **OEM 解锁**
+2. 关机后按住 **音量上 + 音量下** 进入 Fastboot 模式，连接电脑
+3. 执行下面的命令
+
+```bash
+fastboot oem unlock
+```
+
+4. 手机上提示是否解锁，按两下音量键选择确认
+
+手机会自动重启并清除所有数据。
+
+## 刷入氢 OS 10.0.10
+
+先下载 [一加 7 Pro 氢 10.0.10](https://yun.daxiaamu.com/OnePlus_Roms/%E4%B8%80%E5%8A%A0OnePlus%207%20Pro/%E6%B0%A210.0.10/) OTA 包。
+
+1. 开机进入 **设置 → 系统更新 → 本地升级**，选择下载好的 OTA 包刷入
+2. 刷完后重启，再进本地升级刷入一次
+
+手机是 A/B 分区，一次更新只写入未启用的那个分区。刷两次才能保证两个分区都是 10.0.10。
+
+## 刷入 TWRP 与官改 ROM
+
+1. 在 [萤火虫资源站](https://www.yhcres.top/02-%E6%89%8B%E6%9C%BA%E5%B9%B3%E6%9D%BF/%E4%B8%80%E5%8A%A0OnePlus/%E4%B8%80%E5%8A%A07Pro%20(guacamole)) 下载 [一加 7 Pro TWRP（安卓 10）](https://www.yhcres.top/d/public/02-%E6%89%8B%E6%9C%BA%E5%B9%B3%E6%9D%BF/%E4%B8%80%E5%8A%A0OnePlus/%E4%B8%80%E5%8A%A07Pro%20(guacamole)/TWRP/%E5%A5%87%E5%85%94/%E4%B8%80%E5%8A%A0%20%E4%B8%80%E5%8A%A07Pro(%E5%AE%89%E5%8D%9310).img?sign=4t9A9dMsEIRj7U7PLJJFxscvEay_jNtH0drDujg1zWw=:1797183133) 镜像
+2. 下载 AdiD 的 [10.0.10 官改 ROM](https://pan.baidu.com/s/1MI9-dBQQp_5WCM-WyrxF2g?pwd=cph8)，复制到手机
+3. 进入 TWRP 刷入官改 ROM，A/B 两个分区最好都刷一次
+4. 刷完直接重启
+
+## 刷入 arter97 内核（可选）
+
+想省电可以在 TWRP 中刷入 [arter97-kernel-r54](https://wwo.lanzouy.com/iRruszj5qpa)，能加快开机和游戏加载速度。
+
+刷内核前先把 Data 分区转为 F2FS：
+
+1. 在 TWRP 点击 **清除 → 高级清除**，勾选 `Data`
+2. 点击 **修复或更改文件系统 → 更改文件系统**，勾选 `F2FS` 并滑动确认
+
+此操作会删除数据。
+
+## 体验类原生（可选）
+
+1. 线刷 [9008 救砖包氧 OS 11.0.6.1](https://yun.daxiaamu.com/OnePlus_Roms/%E4%B8%80%E5%8A%A0OnePlus%207%20Pro/9008%E7%BA%BF%E5%88%B7%E6%95%91%E7%A0%96%E5%8C%85%E6%B0%A7OS%2011.0.6.1/)
+2. 访问 [YAAP](https://mirror.codebucket.de/yaap/guacamole/) 下载最新的系统包和对应的 boot 镜像刷入
+
+## 注意事项
+
+- 手机是 A/B 分区，只刷单个分区时，切换到另一个分区会卡在 Fastboot
+- 9008 后必须重新解锁 Bootloader
+- 每次 9008 刷机都会清除全部数据

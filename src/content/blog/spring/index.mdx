@@ -1,0 +1,90 @@
+---
+title: "Spring 基础"
+description: "笔记整理自 IT 黑马课程。读完你该能说清 IOC 和 DI 各自把什么搬出了你的代码，并跑通一个 XML 配置的入门案例。"
+publishDate: 2026-06-06 10:16:46
+tags:
+  - "spring"
+---
+
+笔记整理自 IT 黑马课程。读完你该能说清 IOC 和 DI 各自把什么搬出了你的代码，并跑通一个 XML 配置的入门案例。
+
+## Spring 简介
+
+Spring 只干两件事：
+
+- **简化开发**：IOC、AOP
+- **框架整合**：MyBatis、Struts、Hibernate 等
+
+![Spring 市场占有率](https://img.zhaizz.top/file/blog-website/spring/1629714811435.png)
+
+家族里的核心项目：
+
+![Spring 家族](https://img.zhaizz.top/file/blog-website/spring/image-20210729171850181(1).png)
+
+| 项目 | 说明 |
+|------|------|
+| Spring Framework | 最早最核心的技术，其他项目的基础 |
+| SpringBoot | 帮助 Spring 更快速开发 |
+| SpringCloud | 分布式微服务架构开发 |
+
+Spring Framework 是地基，另外两个都建在它上面。
+
+## 核心概念
+
+### IOC（控制反转）
+
+用对象时不再自己 `new`。对象改由**外部**提供，创建的控制权从你的代码转到外部。
+
+![IOC 概念](https://img.zhaizz.top/file/blog-website/spring/1629724206002.png)
+
+- 那个「外部」就是 Spring 提供的 **IOC 容器**
+- 容器里被管理的对象，统称 **Bean**
+
+一句话：Bean 不是你 new 出来的，是向容器要来的。
+
+### DI（依赖注入）
+
+DI 在容器内部建立 Bean 与 Bean 之间的依赖关系。
+
+![DI 概念](https://img.zhaizz.top/file/blog-website/spring/1629735078619.png)
+
+**目标**：充分解耦。做法分三步：
+
+1. 使用 IOC 容器管理 Bean（IOC）
+2. 在 IOC 容器内将有依赖关系的 Bean 进行关系绑定（DI）
+3. 使用对象时直接从 IOC 容器中获取，且已绑定所有依赖关系
+
+## 入门案例
+
+### IOC 入门
+
+先在 XML 里声明两个 Bean：
+
+```xml
+<bean id="bookDao" class="com.itheima.dao.impl.BookDaoImpl"/>
+<bean id="bookService" class="com.itheima.service.impl.BookServiceImpl"/>
+```
+
+再按 id 向容器要实例：
+
+```java
+ApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+BookService bookService = (BookService) ctx.getBean("bookService");
+bookService.save();
+```
+
+注意 `getBean` 返回的是 `Object`，要自己强转。
+
+### DI 入门（Setter 注入）
+
+Service 不再自己创建 dao，改由 `<property>` 把容器里的 dao 塞进来：
+
+```xml
+<bean id="bookService" class="com.itheima.service.impl.BookServiceImpl">
+    <property name="bookDao" ref="bookDao"/>
+</bean>
+```
+
+![DI 配置](https://img.zhaizz.top/file/blog-website/spring/1629736314989.png)
+
+XML 只负责声明「谁依赖谁」。实例化和注入都由容器完成，你的代码里没有一个 `new`。
