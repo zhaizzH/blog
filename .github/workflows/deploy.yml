@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # 项目页内容来自 GitHub 主页 README，每天定时重建一次
+  schedule:
+    - cron: '0 0 * * *'
 
 permissions:
   contents: read
@@ -39,6 +42,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
