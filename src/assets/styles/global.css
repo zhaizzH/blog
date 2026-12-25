@@ -409,6 +409,31 @@ toc-heading .toc-item.highlight {
   color: hsl(var(--primary) / 1);
 }
 
+/* [Ambient] 背景主色光晕与网格线 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50rem 50rem at 15% 0%, hsl(var(--primary) / 0.12), transparent 60%),
+    radial-gradient(45rem 45rem at 85% 100%, hsl(var(--primary) / 0.08), transparent 60%);
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(hsl(var(--foreground) / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(circle at 50% 35%, black, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 35%, black, transparent 78%);
+}
+
 /* [Footer] 页脚更轻的视觉重量 */
 footer {
   font-size: 0.875rem;
