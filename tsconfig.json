@@ -20,8 +20,7 @@
       "@/layouts/*": ["./src/layouts/*"],
       "@/plugins/*": ["./src/plugins/*"],
       "@/pages/*": ["./src/pages/*"],
-      "@/site-config": ["./src/site.config.ts"],
-      "@/i18n": ["./src/i18n.ts"]
+      "@/site-config": ["./src/site.config.ts"]
     }
     // https://docs.astro.build/en/guides/typescript/#typescript-editor-plugin
   },

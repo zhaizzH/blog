@@ -3,7 +3,6 @@ import type { MarkdownHeading } from 'astro'
 
 import { generateToc } from '@/plugins/toc'
 
-import { t } from '@/i18n'
 import TOCHeading from '@/components/pages/TOCHeading.astro'
 
 interface Props {
@@ -18,7 +17,7 @@ const toc = generateToc(headings)
 ---
 
 <toc-heading class={className} {...props}>
-  <h2 class='font-medium'>{t.ui.toc}</h2>
+  <h2 class='font-medium'>本页目录</h2>
   <ul class='mt-4'>
     {toc.map((heading) => <TOCHeading heading={heading} />)}
   </ul>

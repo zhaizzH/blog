@@ -3,7 +3,6 @@ import { PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, groupCollectionsByYear, sortMDByDate } from 'astro-pure/server'
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { t } from '@/i18n'
 
 export const prerender = true
 
@@ -12,22 +11,22 @@ const allPostsByDate = sortMDByDate(allPosts)
 const allPostsByYear = groupCollectionsByYear(allPostsByDate)
 
 const meta = {
-  description: t.archives.description,
-  title: t.archives.title
+  description: '按年份归档的全部文章',
+  title: '归档'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title={t.common.backToBlog} href='/blog' variant='back' />
+  <Button title='返回博客' href='/blog' variant='back' />
 
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>{t.archives.title}</h1>
+      <h1 class='mb-6 text-3xl font-medium'>归档</h1>
     </div>
 
-    {allPosts.length === 0 && <p>{t.archives.noPosts}</p>}
+    {allPosts.length === 0 && <p>还没有文章。</p>}
 
-    <section id='content' class='animate' aria-label={t.blog.postsListLabel}>
+    <section id='content' class='animate' aria-label='文章列表'>
       {
         allPostsByYear.map(([year, posts]) => (
           <div class='relative mt-20'>
@@ -38,7 +37,7 @@ const meta = {
               <samp>{year}</samp>
             </h2>
             <p class='relative z-10 flex justify-end px-5 text-muted-foreground'>
-              {t.archives.postCount(posts.length)}
+              {`${posts.length} 篇`}
             </p>
             <ul class='flex flex-col text-start'>
               {posts.map((p) => (

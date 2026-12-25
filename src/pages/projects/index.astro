@@ -2,21 +2,20 @@
 import { Image } from 'astro:assets'
 
 import PageLayout from '@/layouts/CommonPage.astro'
-import { t } from '@/i18n'
 ---
 
-<PageLayout title={t.projects.title}>
+<PageLayout title='项目'>
   {/* 贡献图直接由 ghchart.rshah.org 生成，astro:assets 在构建时抓取并落地成静态 SVG，
       运行时零请求。尺寸 663x104 是 ghchart 输出的原始宽高。 */}
   <figure class='project-chart'>
     <figcaption class='project-chart-caption'>
       <span class='inline-block size-2 rounded-full bg-primary'></span>
-      {t.projects.activities}
+      GitHub Activities：
     </figcaption>
     <div class='project-chart-body'>
       <Image
         src='https://ghchart.rshah.org/zhaizzH'
-        alt={t.projects.activitiesAlt}
+        alt='GitHub 贡献图'
         width={663}
         height={104}
         loading='lazy'
@@ -25,7 +24,7 @@ import { t } from '@/i18n'
   </figure>
 
   <p>
-    {t.projects.intro}
+    这里之后会放一些自己做的小工具和开源项目。目前还在整理中。
   </p>
 </PageLayout>
 

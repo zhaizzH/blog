@@ -2,27 +2,26 @@
 import { PFSearch } from 'astro-pure/components/pages'
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { t } from '@/i18n'
 import { integ } from '@/site-config'
 
 const meta = {
-  description: t.search.description,
-  title: t.search.title
+  description: '搜索站内文章',
+  title: '搜索'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title={t.common.backToBlog} href='/blog' variant='back' />
+  <Button title='返回博客' href='/blog' variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>{t.search.title}</h1>
+      <h1 class='mb-6 text-3xl font-medium'>搜索</h1>
     </div>
 
     <div id='content' class='animate'>
       {
         integ.pagefind ? (
           <>
-            <p>{t.search.placeholder}</p>
+            <p>搜索文章…</p>
             <PFSearch />
           </>
         ) : (

@@ -3,7 +3,6 @@ import type { CollectionKey, InferEntrySchema } from 'astro:content'
 
 import config from 'virtual:config'
 
-import { t } from '@/i18n'
 
 import { QRCode } from 'astro-pure/advanced'
 import { cn, getFormattedDate } from 'astro-pure/utils'
@@ -50,13 +49,13 @@ const shares = {
   {/* common info */}
   <div class='flex flex-row flex-wrap justify-start gap-x-5 gap-y-1 sm:gap-x-8'>
     <div class='flex gap-x-2 sm:flex-col'>
-      <span>{t.ui.author}</span>
+      <span>作者</span>
       <span class='text-sm text-foreground max-sm:place-self-center'>{config.author}</span>
     </div>
     {
       publishDate && (
         <div class='flex gap-x-2 sm:min-w-16 sm:flex-col'>
-          <span>{t.ui.publishedAt}</span>
+          <span>发布于</span>
           <span class='text-sm text-foreground max-sm:place-self-center'>
             {getFormattedDate(publishDate, {
               month: 'long'
@@ -66,7 +65,7 @@ const shares = {
       )
     }
     <div class='flex gap-x-2 sm:flex-col'>
-      <span>{t.ui.copyright}</span>
+      <span>版权</span>
       <a
         class='text-sm text-foreground max-sm:place-self-center'
         href='https://creativecommons.org/licenses/by/4.0/'

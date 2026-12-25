@@ -3,22 +3,21 @@ import { getBlogCollection, getUniqueTagsWithCount } from 'astro-pure/server'
 import { Button } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { t } from '@/i18n'
 
 const allPosts = await getBlogCollection()
 const allTags = getUniqueTagsWithCount(allPosts)
 
 const meta = {
-  description: t.tags.description,
-  title: t.tags.title
+  description: '按标签浏览文章',
+  title: '标签'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title={t.common.backToBlog} href='/blog' variant='back' />
+  <Button title='返回博客' href='/blog' variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>{t.tags.title}</h1>
+      <h1 class='mb-6 text-3xl font-medium'>标签</h1>
     </div>
 
     <div id='content' class='animate'>
@@ -42,7 +41,7 @@ const meta = {
             ))}
           </ul>
         ) : (
-          <p>{t.tags.noTags}</p>
+          <p>还没有标签。</p>
         )
       }
     </div>

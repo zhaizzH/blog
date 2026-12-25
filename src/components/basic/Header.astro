@@ -3,7 +3,6 @@ import config from 'virtual:config'
 
 import { Icon } from 'astro-pure/user'
 
-import { t } from '@/i18n'
 ---
 
 <header-component
@@ -36,8 +35,8 @@ import { t } from '@/i18n'
           ))
         }
         <div class='flex w-full grow flex-row justify-end gap-x-3 sm:w-fit sm:gap-x-5'>
-          <a class='px-1 py-2 transition-none sm:px-2' href='/search' title={t.ui.search}>
-            <span class='sr-only'>{t.ui.search}</span>
+          <a class='px-1 py-2 transition-none sm:px-2' href='/search' title='搜索'>
+            <span class='sr-only'>搜索</span>
             <Icon name='search' class='size-5' />
           </a>
         </div>
@@ -50,7 +49,7 @@ import { t } from '@/i18n'
         id='toggleDarkMode'
         class='group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl'
       >
-        <span class='sr-only'>{t.ui.darkTheme}</span>
+        <span class='sr-only'>深色主题</span>
         <Icon class='system size-5 group-hover/dark:text-primary' name='computer' />
         <Icon class='light hidden size-5 group-hover/dark:text-primary' name='sun' />
         <Icon class='dark hidden size-5 group-hover/dark:text-primary' name='moon' />

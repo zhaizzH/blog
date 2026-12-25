@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { t } from '@/i18n'
 
 export const prerender = true
 
@@ -37,11 +36,11 @@ const items = bangumiData as BangumiItem[]
 
 // Bangumi 的收藏类型：1 想看 / 2 看过 / 3 在看 / 4 搁置 / 5 抛弃
 const STATUS_MAP: Record<number, { label: string; hint: string }> = {
-  1: { label: t.bangumi.status.wish, hint: t.bangumi.statusHint.wish },
-  2: { label: t.bangumi.status.done, hint: t.bangumi.statusHint.done },
-  3: { label: t.bangumi.status.doing, hint: t.bangumi.statusHint.doing },
-  4: { label: t.bangumi.status.onHold, hint: t.bangumi.statusHint.onHold },
-  5: { label: t.bangumi.status.dropped, hint: t.bangumi.statusHint.dropped }
+  1: { label: '想看', hint: '计划中' },
+  2: { label: '看过', hint: '已看完' },
+  3: { label: '在看', hint: '追更中' },
+  4: { label: '搁置', hint: '暂放' },
+  5: { label: '抛弃', hint: '弃了' }
 }
 
 const GROUPS = [3, 1, 2, 4, 5]
@@ -57,17 +56,17 @@ const byStatus = GROUPS.map((type) => ({
 const total = items.length
 
 const meta = {
-  title: t.bangumi.title,
-  description: t.bangumi.description(total)
+  title: '追番',
+  description: `Bangumi 追番记录，共 ${total} 部`
 }
 ---
 
 <PageLayout {meta}>
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-2 text-3xl font-medium'>{t.bangumi.title}</h1>
+      <h1 class='mb-2 text-3xl font-medium'>追番</h1>
       <p class='text-sm text-muted-foreground'>
-        {t.bangumi.total(total)}，{t.bangumi.from} <a
+        {`共 ${total} 部`}，数据来自 <a
           href='https://bgm.tv/'
           target='_blank'
           rel='noreferrer'
@@ -82,7 +81,7 @@ const meta = {
           <div class='mb-5 flex items-baseline gap-x-3'>
             <h2 class='text-xl font-semibold tracking-wide'>{group.label}</h2>
             <span class='rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground'>
-              {t.bangumi.total(group.list.length)} · {group.hint}
+              {`共 ${group.list.length} 部`} · {group.hint}
             </span>
           </div>
 
@@ -111,7 +110,7 @@ const meta = {
                         />
                       ) : (
                         <div class='flex size-full items-center justify-center text-xs text-muted-foreground'>
-                          {t.bangumi.noCover}
+                          无封面
                         </div>
                       )}
                       {item.subject.score ? (
@@ -125,7 +124,7 @@ const meta = {
                         {title}
                       </p>
                       <p class='mt-1 flex items-center gap-x-2 text-xs text-muted-foreground'>
-                        <span>{item.subject.date || t.bangumi.unknownDate}</span>
+                        <span>{item.subject.date || '未知'}</span>
                       </p>
                     </div>
                   </a>
