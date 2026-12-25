@@ -4,6 +4,7 @@ import { Footer } from 'astro-pure/components/basic'
 import ThemeProvider from '@/components/basic/ThemeProvider.astro'
 // 本地覆盖版：导航栏
 import Header from '@/components/basic/Header.astro'
+import BackgroundArt from '@/components/basic/BackgroundArt.astro'
 import type { SiteMeta } from 'astro-pure/types'
 import BaseHead from '@/components/BaseHead.astro'
 import config from '@/site-config'
@@ -35,6 +36,7 @@ const {
 
   <body class='flex justify-center bg-background text-foreground' {...props}>
     <a class='skip-link' href='#main-container'>跳到正文</a>
+    <BackgroundArt />
     {
       highlightColor && (
         <div

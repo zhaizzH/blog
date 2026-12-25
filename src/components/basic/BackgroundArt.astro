@@ -1,0 +1,201 @@
+---
+// 全站背景动画：Canvas 2D 随机分形枝蔓。
+// 算法参考 ljxme/ljxme 的 BackgrounRandom（原出处 Anmol-TheDev/potfolio2.0），
+// 补充了减少动态偏好降级、步骤上限与主题色变化判断。
+---
+
+<div
+  class='pointer-events-none fixed inset-0 print:hidden'
+  style='z-index:-1;mask-image:radial-gradient(circle, transparent, black);-webkit-mask-image:radial-gradient(circle, transparent, black);'
+  aria-hidden='true'
+>
+  <canvas id='bg-art-canvas' class='block' width='400' height='400'></canvas>
+</div>
+
+<script>
+  interface CanvasSize {
+    width: number
+    height: number
+  }
+
+  interface Counter {
+    value: number
+  }
+
+  type Ctx2D = CanvasRenderingContext2D & {
+    webkitBackingStorePixelRatio?: number
+    mozBackingStorePixelRatio?: number
+    msBackingStorePixelRatio?: number
+    oBackingStorePixelRatio?: number
+    backingStorePixelRatio?: number
+  }
+
+  const HALF_PI = Math.PI / 2
+  const FULL_PI = Math.PI
+  const ANGLE_JITTER = Math.PI / 12
+  const MIN_BRANCH = 30
+  const STEP_LEN = 6
+  const MAX_STEPS = 1200
+  const BOUNDS_MARGIN = 100
+
+  const randomMiddle = () => Math.random() * 0.6 + 0.2
+
+  const polar2cart = (x: number, y: number, r: number, theta: number): [number, number] => [
+    x + r * Math.cos(theta),
+    y + r * Math.sin(theta)
+  ]
+
+  const init = (canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext('2d') as Ctx2D | null
+    if (!ctx) return
+
+    const size: CanvasSize = { width: window.innerWidth, height: window.innerHeight }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    let steps: Array<() => void> = []
+    let rafId = 0
+    let totalSteps = 0
+    let currentPrimary = ''
+
+    const resizeCanvas = () => {
+      const dpr = window.devicePixelRatio || 1
+      const bsr =
+        ctx.webkitBackingStorePixelRatio ||
+        ctx.mozBackingStorePixelRatio ||
+        ctx.msBackingStorePixelRatio ||
+        ctx.oBackingStorePixelRatio ||
+        ctx.backingStorePixelRatio ||
+        1
+      const ratio = dpr / bsr
+      canvas.style.width = `${size.width}px`
+      canvas.style.height = `${size.height}px`
+      canvas.width = Math.round(ratio * size.width)
+      canvas.height = Math.round(ratio * size.height)
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
+
+    const readPrimary = () =>
+      getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()
+
+    const step = (
+      x: number,
+      y: number,
+      rad: number,
+      counter: Counter = { value: 0 }
+    ) => {
+      if (totalSteps >= MAX_STEPS) return
+      totalSteps += 1
+      counter.value += 1
+
+      const length = Math.random() * STEP_LEN
+      const [nx, ny] = polar2cart(x, y, length, rad)
+
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(nx, ny)
+      ctx.stroke()
+
+      if (
+        nx < -BOUNDS_MARGIN ||
+        nx > size.width + BOUNDS_MARGIN ||
+        ny < -BOUNDS_MARGIN ||
+        ny > size.height + BOUNDS_MARGIN
+      ) {
+        return
+      }
+
+      const rate = counter.value <= MIN_BRANCH ? 0.8 : 0.5
+      if (Math.random() < rate) {
+        steps.push(() => step(nx, ny, rad + Math.random() * ANGLE_JITTER, counter))
+      }
+      if (Math.random() < rate) {
+        steps.push(() => step(nx, ny, rad - Math.random() * ANGLE_JITTER, counter))
+      }
+    }
+
+    const prepare = () => {
+      cancelAnimationFrame(rafId)
+      rafId = 0
+
+      currentPrimary = readPrimary()
+      ctx.clearRect(0, 0, size.width, size.height)
+      ctx.lineWidth = 1
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = `hsl(${currentPrimary} / 0.16)`
+
+      totalSteps = 0
+      steps = [
+        () => step(randomMiddle() * size.width, -5, HALF_PI),
+        () => step(randomMiddle() * size.width, size.height + 5, -HALF_PI),
+        () => step(-5, randomMiddle() * size.height, 0),
+        () => step(size.width + 5, randomMiddle() * size.height, FULL_PI)
+      ]
+      if (size.width < 500) steps = steps.slice(0, 2)
+    }
+
+    const advance = () => {
+      const prevSteps = steps
+      steps = []
+      if (!prevSteps.length) return false
+
+      for (const run of prevSteps) {
+        if (Math.random() < 0.5) steps.push(run)
+        else run()
+      }
+      return steps.length > 0 && totalSteps < MAX_STEPS
+    }
+
+    const animate = () => {
+      if (!advance()) return
+      rafId = requestAnimationFrame(animate)
+    }
+
+    const drawStatic = () => {
+      prepare()
+      let guard = 0
+      while (advance() && guard < MAX_STEPS) guard += 1
+    }
+
+    const restart = () => {
+      if (reducedMotion.matches) {
+        drawStatic()
+        return
+      }
+      prepare()
+      rafId = requestAnimationFrame(animate)
+    }
+
+    resizeCanvas()
+    restart()
+
+    let resizeRaf = 0
+    window.addEventListener('resize', () => {
+      // 手机滚动时地址栏显隐只改变高度，忽略这类 resize 避免反复重绘
+      if (window.innerWidth === size.width) return
+      cancelAnimationFrame(resizeRaf)
+      resizeRaf = requestAnimationFrame(() => {
+        size.width = window.innerWidth
+        size.height = window.innerHeight
+        resizeCanvas()
+        restart()
+      })
+    })
+
+    const onMotionChange = () => {
+      restart()
+    }
+    reducedMotion.addEventListener('change', onMotionChange)
+
+    const observer = new MutationObserver(() => {
+      const primary = readPrimary()
+      if (primary && primary !== currentPrimary) restart()
+    })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    })
+  }
+
+  const canvas = document.getElementById('bg-art-canvas') as HTMLCanvasElement | null
+  if (canvas) init(canvas)
+</script>
