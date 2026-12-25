@@ -6,6 +6,7 @@
     "dev:check": "astro check --watch & astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "bangumi": "node scripts/fetch-bangumi.mjs",
     "sync": "astro sync",
     "check": "astro check",
     "astro": "astro",
