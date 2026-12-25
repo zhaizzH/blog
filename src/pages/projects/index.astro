@@ -8,18 +8,54 @@ import { t } from '@/i18n'
 <PageLayout title={t.projects.title}>
   {/* 贡献图直接由 ghchart.rshah.org 生成，astro:assets 在构建时抓取并落地成静态 SVG，
       运行时零请求。尺寸 663x104 是 ghchart 输出的原始宽高。 */}
-  <p>{t.projects.activities}</p>
-  <p>
-    <Image
-      src='https://ghchart.rshah.org/zhaizzH'
-      alt={t.projects.activitiesAlt}
-      width={663}
-      height={104}
-      loading='lazy'
-    />
-  </p>
+  <figure class='project-chart'>
+    <figcaption class='project-chart-caption'>
+      <span class='inline-block size-2 rounded-full bg-primary'></span>
+      {t.projects.activities}
+    </figcaption>
+    <div class='project-chart-body'>
+      <Image
+        src='https://ghchart.rshah.org/zhaizzH'
+        alt={t.projects.activitiesAlt}
+        width={663}
+        height={104}
+        loading='lazy'
+      />
+    </div>
+  </figure>
 
   <p>
     {t.projects.intro}
   </p>
 </PageLayout>
+
+<style>
+  .project-chart {
+    margin: 1.5rem 0 2rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 1px solid hsl(var(--border) / 0.8);
+    border-radius: 1rem;
+    background-color: hsl(var(--surface));
+    box-shadow: var(--shadow-sm);
+  }
+  .project-chart-caption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: hsl(var(--muted-foreground));
+  }
+  .project-chart-body {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .project-chart-body :global(img) {
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+  }
+</style>

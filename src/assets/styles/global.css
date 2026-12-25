@@ -281,3 +281,138 @@ span.katex-display {
     border-radius: 999px;
   }
 }
+
+/* [Header] 滚动后悬浮条：半透明背景 + 毛玻璃 */
+header-component.not-top {
+  background-color: hsl(var(--background) / 0.82) !important;
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.dark header-component.not-top {
+  background-color: hsl(var(--muted) / 0.78) !important;
+}
+/* 导航项下划线动效 */
+#headerExpandContent a[aria-label='Nav menu item'] {
+  position: relative;
+}
+#headerExpandContent a[aria-label='Nav menu item']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.25rem;
+  width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background-color: hsl(var(--primary) / 0.75);
+  transform: translateX(-50%);
+  transition: width 0.2s ease;
+}
+#headerExpandContent a[aria-label='Nav menu item']:hover::after {
+  width: 1rem;
+}
+
+/* [Cards] 文章卡片：白底、浅阴影、悬停轻抬 */
+.post-preview > a {
+  background-color: hsl(var(--surface) / 1);
+  border-color: hsl(var(--border) / 0.8);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.post-preview > a:hover {
+  transform: translateY(-2px);
+  border-color: hsl(var(--primary) / 0.35);
+  box-shadow: var(--shadow-md);
+}
+.post-preview .tag-list a {
+  border-color: transparent;
+  background-color: hsl(var(--muted) / 0.8);
+  border-radius: 999px;
+}
+.post-preview .tag-list a:hover {
+  border-color: hsl(var(--primary) / 0.35);
+}
+
+/* [TOC] 目录：弱化标题、当前阅读项用主色浅底 */
+toc-heading > h2 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: hsl(var(--muted-foreground) / 1);
+}
+toc-heading .toc-item {
+  border-radius: 0.5rem;
+  margin-inline-start: 0.5rem;
+  margin-block: 0.0625rem;
+}
+toc-heading .toc-item.highlight-bg-translucent {
+  background-color: hsl(var(--primary) / 0.08) !important;
+  border-radius: 0.5rem !important;
+}
+toc-heading .toc-item.highlight {
+  color: hsl(var(--primary) / 1) !important;
+}
+
+/* [Reading] 文章正文排版 */
+#content.reading-flow {
+  line-height: var(--phi);
+}
+#content.reading-flow > p {
+  margin-block: calc(1em * var(--phi));
+}
+#content.reading-flow h2 {
+  margin-top: 2.2em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid hsl(var(--border) / 0.8);
+  letter-spacing: -0.01em;
+}
+#content.reading-flow h3 {
+  margin-top: 1.8em;
+}
+#content.reading-flow blockquote {
+  border-inline-start: 3px solid hsl(var(--primary) / 0.6);
+  background-color: hsl(var(--muted) / 0.55);
+  padding: 0.5rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+#content.reading-flow th {
+  background-color: hsl(var(--muted) / 0.7);
+}
+#content.reading-flow img {
+  border-radius: 0.75rem;
+}
+#content.reading-flow .astro-code {
+  border: 1px solid hsl(var(--border) / 0.7);
+  box-shadow: var(--shadow-sm);
+}
+#content.reading-flow .astro-code pre {
+  line-height: 1.7;
+}
+
+/* [Tags] 标签胶囊：去掉硬边框，悬停用主色描边 */
+.tag-cloud a {
+  border-color: transparent;
+  background-color: hsl(var(--muted) / 0.8);
+  border-radius: 999px;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.tag-cloud a:hover {
+  border-color: hsl(var(--primary) / 0.35);
+  background-color: hsl(var(--primary) / 0.06);
+  color: hsl(var(--primary) / 1);
+}
+
+/* [Footer] 页脚更轻的视觉重量 */
+footer {
+  font-size: 0.875rem;
+}
+footer > div {
+  border-color: hsl(var(--border) / 0.8);
+}

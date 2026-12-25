@@ -1,8 +1,19 @@
+<div align="center">
+
 # 宅 | zhai
 
-个人技术博客与知识库。Astro 静态生成，77 篇文章，部署在 GitHub Pages。
+个人技术博客与知识库，Astro 静态生成，部署在 GitHub Pages。
 
-博客地址：[https://blog.zhaizz.top](https://blog.zhaizz.top)
+[![博客](https://img.shields.io/badge/blog.zhaizz.top-%E2%86%97-2CA5E0?style=flat&color=black)](https://blog.zhaizz.top)
+[![RSS](https://img.shields.io/badge/RSS-%E2%86%97-FFA500?style=flat&color=black&logo=rss&logoColor=FFA500)](https://blog.zhaizz.top/rss.xml)
+[![GitHub](https://img.shields.io/badge/zhaizzH-%E2%86%97-181717?style=flat&color=black&logo=github)](https://github.com/zhaizzH)
+
+[![Deploy](https://github.com/zhaizzH/blog/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/zhaizzH/blog/actions/workflows/deploy.yml)
+[![Astro](https://img.shields.io/badge/Astro-6.4.8-BC52EE?style=flat&logo=astro&logoColor=white)](https://astro.build/)
+[![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![astro-theme-pure](https://img.shields.io/badge/astro--theme--pure-1.4.9-black?style=flat)](https://astro-pure.js.org/)
+
+</div>
 
 2026 年 12 月从 VitePress + Teek 迁到 Astro + [astro-theme-pure](https://astro-pure.js.org)。
 
@@ -19,12 +30,15 @@ npm run build      # 输出到 dist/
 npm run preview    # 预览构建结果
 ```
 
-`npm run build` 会先跑 `astro-pure check` 和 `astro check`，类型错误会挡住构建。
+`npm run build` 会先跑 `astro check`，类型错误会挡住构建。
 
 ## 项目结构
 
 ```
 .
+├── .github/
+│   ├── assets/preview.jpg     # README 首页预览图
+│   └── workflows/deploy.yml   # GitHub Pages 部署
 ├── src/
 │   ├── content/blog/          # 文章，一篇一个目录，index.mdx
 │   ├── pages/                 # 路由
@@ -43,12 +57,14 @@ npm run preview    # 预览构建结果
 │   ├── site.config.ts         # 站点配置，改标题/菜单/评论都在这
 │   └── content.config.ts      # 内容集合的 Zod schema
 ├── public/                    # 静态资源，原样拷贝
-│   ├── bangumi.json           # 追番数据（138 条）
-│   └── avatar.png             # 头像
+│   ├── bangumi.json           # 追番数据（156 条）
+│   └── social-card.jpg        # 默认社交卡片图（1200×630）
 ├── scripts/                   # 迁移与校验脚本，见下文
 ├── astro.config.ts            # 构建配置、旧链接跳转
-└── .github/workflows/deploy.yml
+└── package.json
 ```
+
+首页头像走图床链接，写在 `src/site.config.ts` 的 `theme.logo.src`，不落地成本地文件。
 
 ## 写文章
 
@@ -105,6 +121,8 @@ python scripts/check-coverage.py   # 检查有无遗漏
 
 跑之前先确认 `docs/` 还在。这个目录已经删了，脚本只在回滚场景下有用。
 
+另外有 `npm run bangumi` 拉取追番数据，重新生成 `public/bangumi.json`。
+
 ## 旧链接跳转
 
 89 条跳转，写在 `astro.config.ts` 的 `redirects` 里。79 条文章，10 条功能页。
@@ -121,7 +139,7 @@ python scripts/check-coverage.py   # 检查有无遗漏
 
 **评论关闭。** 主题内置 Waline，但默认指向作者的服务器。要用得自己部署一套，然后在 `src/site.config.ts` 里把 `integ.waline.enable` 改成 `true`。
 
-**社交卡片图没配。** 原博客没有这张图，不新增资源。`og:image` 在有 `heroImage` 的文章里仍然输出，其余页面不输出。
+**社交卡片图。** 默认用 `public/social-card.jpg`（首页首屏截图，1200×630）；带 `heroImage` 的文章仍用文章配图。
 
 **追番页是重写的。** 读 `public/bangumi.json`，按 Bangumi 的收藏状态分组，纯静态，没有客户端 JS。
 

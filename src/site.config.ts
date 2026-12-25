@@ -11,10 +11,10 @@ export const theme: ThemeUserConfig = {
   /** The default favicon for your site which should be a path to an image in the `public/` directory. */
   favicon: '/favicon.ico',
   /**
-   * 默认社交卡片图。原博客没有这张图，按要求留空（不新增资源）。
-   * 留空时不输出 og:image / twitter:image；带 heroImage 的文章仍用文章配图。
+   * 默认社交卡片图，取首页首屏截图，1200×630。
+   * 文章带 heroImage 时优先用文章配图。
    */
-  socialCard: '',
+  socialCard: '/social-card.jpg',
   /** Specify the default language for this site. */
   locale: {
     lang: 'zh-CN',
@@ -110,15 +110,15 @@ export const integ: IntegrationUserConfig = {
   quote: {
     // - Hitokoto
     // https://developer.hitokoto.cn/sentence/#%E8%AF%B7%E6%B1%82%E5%9C%B0%E5%9D%80
-    // server: 'https://v1.hitokoto.cn/?c=i',
-    // target: `(data) => (data.hitokoto || 'Error')`
+    server: 'https://v1.hitokoto.cn/?c=i',
+    target: `(data) => (data.hitokoto || 'Error')`
     // - Quotable
     // https://github.com/lukePeavey/quotable
     // server: 'http://api.quotable.io/quotes/random?maxLength=60',
     // target: `(data) => data[0].content || 'Error'`
     // - DummyJSON
-    server: 'https://dummyjson.com/quotes/random',
-    target: `(data) => (data.quote.length > 80 ? \`\${data.quote.slice(0, 80)}...\` : data.quote || 'Error')`
+    // server: 'https://dummyjson.com/quotes/random',
+    // target: `(data) => (data.quote.length > 80 ? \`\${data.quote.slice(0, 80)}...\` : data.quote || 'Error')`
   },
   // [Typography]
   // https://unocss.dev/presets/typography

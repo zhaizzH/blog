@@ -37,7 +37,9 @@ const meta = {
             >
               <samp>{year}</samp>
             </h2>
-            <p class='px-5 text-muted-foreground'>{t.archives.postCount(posts.length)}</p>
+            <p class='relative z-10 flex justify-end px-5 text-muted-foreground'>
+              {t.archives.postCount(posts.length)}
+            </p>
             <ul class='flex flex-col text-start'>
               {posts.map((p) => (
                 <PostPreview post={p} class='border-0 bg-transparent py-2' />

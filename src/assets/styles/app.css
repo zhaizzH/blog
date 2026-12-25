@@ -1,42 +1,168 @@
 /* Theme */
 :root {
   /* Primary */
-  --primary: 200 29% 45%;
+  --primary: 200 43% 42%;
   /* Foreground */
-  --foreground: 240 10% 3.9%;
-  --muted-foreground: 240 3.8% 28.1%;
+  --foreground: 222 22% 12%;
+  --muted-foreground: 220 9% 38%;
   /* Background */
   --background: 210 33% 99%;
-  --muted: 240 4.8% 96%;
-  --card: 0 0% 90%;
+  --muted: 210 20% 95%;
+  --card: 210 20% 92%;
 
   /* Basic */
-  --border: 240 5.9% 88%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
-  --radius: 0.5rem;
+  --border: 215 18% 88%;
+  --input: 215 18% 90%;
+  --ring: 200 43% 42%;
+  --radius: 0.625rem;
+
+  /* Surface & shadow */
+  --surface: 0 0% 100%;
+  --shadow-sm: 0 1px 2px hsl(220 20% 20% / 0.05);
+  --shadow-md: 0 8px 24px -12px hsl(220 30% 20% / 0.18);
 }
 .dark {
   /* Primary */
-  --primary: 195 95% 85%;
+  --primary: 196 85% 78%;
   /* Foreground */
-  --foreground: 0 0% 98%;
-  --muted-foreground: 240 5% 74.9%;
+  --foreground: 210 20% 96%;
+  --muted-foreground: 215 12% 68%;
   /* Background */
-  --background: 240 20.54% 5.2%;
-  --muted: 240 5.9% 13%;
-  --card: 240 3.7% 24.9%;
+  --background: 222 22% 7%;
+  --muted: 222 16% 13%;
+  --card: 222 16% 18%;
 
   /* Basic */
-  --border: 240 3.7% 22.9%;
-  --input: 240 3.7% 17.9%;
-  --ring: 240 4.9% 83.9%;
+  --border: 222 14% 20%;
+  --input: 222 14% 16%;
+  --ring: 196 85% 78%;
+
+  /* Surface & shadow */
+  --surface: 222 18% 10%;
+  --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.3);
+  --shadow-md: 0 10px 28px -12px hsl(0 0% 0% / 0.55);
 }
 :root {
   --un-default-border-color: hsl(var(--border) / 1);
 }
 html.dark {
   color-scheme: dark;
+}
+
+/* [Golden-ratio reading scale]
+ * 1rem 为基准按黄金比例放大，半档（φ^0.5）用于小标题微调。
+ * 正文可读下限仍是 16px、行高 ≥1.5。
+ */
+:root {
+  --phi: 1.618;
+  --golden-0: 1rem;
+  --golden-1: calc(var(--golden-0) * var(--phi)); /* 1.618rem */
+  --golden-2: calc(var(--golden-1) * var(--phi)); /* 2.618rem */
+  --golden-3: calc(var(--golden-2) * var(--phi)); /* 4.236rem */
+  --golden-display: calc(var(--golden-0) * 2.058); /* 1rem × φ^1.5 */
+}
+
+/* 正文与标题的字体回退：英文用 Satoshi，中文落到系统黑体 */
+body {
+  font-family:
+    var(--font-satoshi),
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'Noto Sans SC',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 页面主标题：手机 16 × φ，≥640px 取 16 × φ^1.5 */
+#content-header h1 {
+  font-size: var(--golden-1);
+  line-height: 1.272;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  #content-header h1 {
+    font-size: var(--golden-display);
+  }
+}
+
+/* 长文阅读：黄金行高与段落间距，只作用于文章正文 */
+.reading-flow {
+  line-height: var(--phi);
+}
+.reading-flow > p {
+  margin-block: calc(1em * var(--phi));
+}
+.reading-flow h2 {
+  margin-top: 2.2em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid hsl(var(--border) / 0.8);
+}
+.reading-flow h3 {
+  margin-top: 1.8em;
+}
+
+/* 选中文字用主色浅底 */
+::selection {
+  background-color: hsl(var(--primary) / 0.22);
+}
+
+/* Accessibility helpers do not use the aesthetic scale. */
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.786rem;
+  inset-inline-start: 0.786rem;
+  z-index: 100;
+  padding: 0.618rem 1rem;
+  border-radius: 0.5rem;
+  background-color: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus {
+  color: hsl(var(--background));
+  transform: translateY(0);
+}
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+/* Mobile primary controls meet the 44px touch target without changing
+ * the desktop header's compact proportions. */
+@media (max-width: 639px) {
+  header-component > a[aria-label='Brand'],
+  header-component #toggleDarkMode,
+  header-component #toggleMenu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+  header-component #toggleDarkMode,
+  header-component #toggleMenu {
+    box-sizing: border-box;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+  header-component #headerExpandContent a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  header-component #headerExpandContent a[title='Search'] {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding-inline: 0;
+  }
 }
 
 /* Global */

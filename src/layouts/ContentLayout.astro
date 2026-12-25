@@ -17,7 +17,7 @@ const { meta, highlightColor, back = '/', ...props } = Astro.props
 
 <PageLayout {meta} {highlightColor} {...props}>
   <slot name='head' slot='head' />
-  <Button title='Back' href={back} variant='back' />
+  <Button title='返回' href={back} variant='back' />
   <main class='mt-6 items-start gap-x-10 md:flex'>
     {/* Sidebar */}
     <aside
@@ -44,7 +44,7 @@ const { meta, highlightColor, back = '/', ...props } = Astro.props
       <div
         id='content'
         class={cn(
-          'max-w-none animate mt-8 md:min-w-[45ch] overflow-x-hidden',
+          'reading-flow max-w-none animate mt-8 md:min-w-[45ch] overflow-x-hidden',
           integ.typography.class
         )}
       >
