@@ -1,35 +1,66 @@
 ---
-import PageLayout from '@/layouts/CommonPage.astro'
-import { theme } from '@/site-config'
+import fs from 'node:fs/promises'
+import path from 'node:path'
 
-const headings = [
-  { depth: 2, slug: 'about-blog', text: '关于本站' },
-  { depth: 2, slug: 'contact', text: '联系我' }
-]
+import PageLayout from '@/layouts/CommonPage.astro'
+
+// 关于页直接展示 GitHub 主页仓库的 README
+const PROFILE_REPO = 'zhaizzH/zhaizzH'
+
+// GitHub API 会把 README 里的图片改写成 camo 代理地址，换回原始外链
+function restoreImageSrc(html: string) {
+  return html.replace(/<img\b[^>]*>/g, (tag) => {
+    const canonical = tag.match(/data-canonical-src="([^"]*)"/)
+    if (!canonical) return tag
+    return tag.replace(/src="[^"]*"/, `src="${canonical[1]}"`)
+  })
+}
+
+async function loadReadme() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${PROFILE_REPO}/readme`, {
+      headers: {
+        Accept: 'application/vnd.github.html',
+        'User-Agent': 'zhaizz-blog',
+        ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {})
+      },
+      signal: AbortSignal.timeout(10_000)
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return restoreImageSrc(await res.text())
+  } catch (error) {
+    // 拉不到 GitHub 时退回仓库里的快照，构建不能因此失败
+    console.warn(`[about] README 拉取失败，改用本地快照：${error}`)
+    const snapshot = await fs.readFile(
+      path.join(process.cwd(), 'src/data/profile-readme.html'),
+      'utf-8'
+    )
+    return restoreImageSrc(snapshot)
+  }
+}
+
+const readmeHtml = await loadReadme()
 ---
 
-<PageLayout title='关于' {headings} comment>
-  <p>Developer / 折腾爱好者</p>
-  <p>
-    {theme.description}
-  </p>
-
-  <h2 id='about-blog'>关于本站</h2>
-  <p>
-    本站是一个技术博客与个人知识库，记录开发工具的学习笔记、软件的安装配置流程，以及一些个人兴趣内容。
-    内容以实用为主，写的都是自己踩过坑之后整理下来的东西。
-  </p>
-  <p>
-    早期使用 VitePress 搭建，现已迁移到 Astro。
-  </p>
-
-  <h2 id='contact'>联系我</h2>
-  <ul>
-    <li>
-      主页：<a href='https://zhaizz.top/' target='_blank' rel='noreferrer'>zhaizz.top</a>
-    </li>
-    <li>
-      GitHub：<a href='https://github.com/zhaizzH' target='_blank' rel='noreferrer'>zhaizzH</a>
-    </li>
-  </ul>
+<PageLayout title='关于' comment>
+  <div class='profile-readme' set:html={readmeHtml} />
 </PageLayout>
+
+<style>
+  .profile-readme :global(.anchor) {
+    display: none;
+  }
+  .profile-readme :global(img) {
+    display: inline-block;
+    height: auto;
+    max-width: 100%;
+    margin: 0;
+    vertical-align: middle;
+  }
+  .profile-readme :global(p) {
+    margin: 0.6rem 0;
+  }
+  .profile-readme :global(h3) {
+    margin: 1.25rem 0 0.5rem;
+  }
+</style>

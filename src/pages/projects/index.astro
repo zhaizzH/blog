@@ -1,66 +1,60 @@
 ---
-import fs from 'node:fs/promises'
-import path from 'node:path'
+import { Image } from 'astro:assets'
 
 import PageLayout from '@/layouts/CommonPage.astro'
-
-// 项目页直接展示 GitHub 主页仓库的 README
-const PROFILE_REPO = 'zhaizzH/zhaizzH'
-
-// GitHub API 会把 README 里的图片改写成 camo 代理地址，换回原始外链
-function restoreImageSrc(html: string) {
-  return html.replace(/<img\b[^>]*>/g, (tag) => {
-    const canonical = tag.match(/data-canonical-src="([^"]*)"/)
-    if (!canonical) return tag
-    return tag.replace(/src="[^"]*"/, `src="${canonical[1]}"`)
-  })
-}
-
-async function loadReadme() {
-  try {
-    const res = await fetch(`https://api.github.com/repos/${PROFILE_REPO}/readme`, {
-      headers: {
-        Accept: 'application/vnd.github.html',
-        'User-Agent': 'zhaizz-blog',
-        ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {})
-      },
-      signal: AbortSignal.timeout(10_000)
-    })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return restoreImageSrc(await res.text())
-  } catch (error) {
-    // 拉不到 GitHub 时退回仓库里的快照，构建不能因此失败
-    console.warn(`[projects] README 拉取失败，改用本地快照：${error}`)
-    const snapshot = await fs.readFile(
-      path.join(process.cwd(), 'src/data/profile-readme.html'),
-      'utf-8'
-    )
-    return restoreImageSrc(snapshot)
-  }
-}
-
-const readmeHtml = await loadReadme()
 ---
 
 <PageLayout title='项目'>
-  <div class='profile-readme' set:html={readmeHtml} />
+  {/* 贡献图直接由 ghchart.rshah.org 生成，astro:assets 在构建时抓取并落地成静态 SVG，
+      运行时零请求。尺寸 663x104 是 ghchart 输出的原始宽高。 */}
+  <figure class='project-chart'>
+    <figcaption class='project-chart-caption'>
+      <span class='inline-block size-2 rounded-full bg-primary'></span>
+      GitHub Activities：
+    </figcaption>
+    <div class='project-chart-body'>
+      <Image
+        src='https://ghchart.rshah.org/zhaizzH'
+        alt='GitHub 贡献图'
+        width={663}
+        height={104}
+        loading='lazy'
+      />
+    </div>
+  </figure>
+
+  <p>
+    这里之后会放一些自己做的小工具和开源项目。目前还在整理中。
+  </p>
 </PageLayout>
 
 <style>
-  .profile-readme :global(.anchor) {
-    display: none;
+  .project-chart {
+    margin: 1.5rem 0 2rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 1px solid hsl(var(--border) / 0.8);
+    border-radius: 1rem;
+    background-color: hsl(var(--surface));
+    box-shadow: var(--shadow-sm);
   }
-  .profile-readme :global(img) {
-    display: inline-block;
+  .project-chart-caption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: hsl(var(--muted-foreground));
+  }
+  .project-chart-body {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .project-chart-body :global(img) {
+    width: 100%;
+    max-width: 720px;
     height: auto;
-    max-width: 100%;
-    margin: 0;
-    vertical-align: middle;
-  }
-  .profile-readme :global(p) {
-    margin: 0.6rem 0;
-  }
-  .profile-readme :global(h3) {
-    margin: 1.25rem 0 0.5rem;
   }
 </style>

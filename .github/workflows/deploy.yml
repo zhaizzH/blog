@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # 项目页内容来自 GitHub 主页 README，每天定时重建一次
+  # 关于页内容来自 GitHub 主页 README，每天定时重建一次
   schedule:
     - cron: '0 0 * * *'
 
