@@ -28,8 +28,6 @@ coverage
 *.sln
 *.sw?
 
-/**/.vitepress/cache/*
-
 # wrangler files
 .wrangler
 .dev.vars*
