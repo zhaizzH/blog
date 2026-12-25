@@ -4,9 +4,8 @@ import path from 'node:path'
 
 import PageLayout from '@/layouts/CommonPage.astro'
 
-// 项目页直接展示 GitHub 主页仓库的 README，入口统一到 GitHub 主页
+// 项目页直接展示 GitHub 主页仓库的 README
 const PROFILE_REPO = 'zhaizzH/zhaizzH'
-const README_URL = `https://github.com/${PROFILE_REPO}/blob/main/README.md`
 
 // GitHub API 会把 README 里的图片改写成 camo 代理地址，换回原始外链
 function restoreImageSrc(html: string) {
@@ -44,23 +43,10 @@ const readmeHtml = await loadReadme()
 ---
 
 <PageLayout title='项目'>
-  <p class='profile-entry'>
-    <a href={README_URL} target='_blank' rel='noreferrer'>在 GitHub 查看项目主页 ↗</a>
-  </p>
   <div class='profile-readme' set:html={readmeHtml} />
 </PageLayout>
 
 <style>
-  .profile-entry {
-    margin-bottom: 1.5rem;
-    font-size: 0.875rem;
-  }
-  .profile-entry a {
-    color: hsl(var(--primary));
-  }
-  .profile-entry a:hover {
-    text-decoration: underline;
-  }
   .profile-readme :global(.anchor) {
     display: none;
   }
