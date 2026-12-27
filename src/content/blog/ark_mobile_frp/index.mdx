@@ -1,0 +1,220 @@
+---
+title: "方舟手游用 frp 联机：手机开服，公网直连"
+description: "云服务器跑 frps，开服手机装 frp-Android。"
+publishDate: 2026-12-26 12:00:00
+tags:
+  - "frp"
+  - "方舟"
+  - "内网穿透"
+  - "联机"
+  - "android"
+---
+
+方舟手游的多人联机只有局域网地址。朋友不在同一个 Wi-Fi 下，你就在中间放一台公网服务器：服务器跑 frps，开服手机装 frp-Android 跑 frpc，把游戏的 UDP 端口搬到公网。
+
+整套用 frps 0.72.1 和 frp-Android v1.3.2（内置 frp v0.69.0）。下面从一台空服务器、一台没装过任何 frp 客户端的安卓手机开始，照着做就行。
+
+## 一、准备条件
+
+### 1.1 端口和链路
+
+链路是这样：玩家手机 → 云服务器 `UDP 7877` → frps → 隧道 → 开服手机 frpc → 方舟服务端。进了游戏之后，联机流量走 `UDP 7777`。frpc 另外用 `TCP 7000` 连 frps，那是控制连接，不走游戏流量。
+
+| 端口 | 协议 | 隧道名 | 用途 | 什么时候用到 |
+| --- | --- | --- | --- | --- |
+| 7000 | TCP | 无 | frpc 连 frps 的控制口 | frpc 启动时 |
+| 7777 | UDP | `ark-game` | 方舟联机端口 | 进服后的整个游玩过程 |
+| 7877 | UDP | `ark-raw` | 进服入口，玩家在游戏里填的端口 | 只在进入游戏时 |
+
+### 1.2 要准备的东西
+
+1. 一台有公网 IP 的 Linux 云服务器，1 核就够。
+2. 云服务商控制台的防火墙或安全组你能改。
+3. 一台开服用的安卓手机，装 frp-Android （支持 frp 功能的软件都行）。
+4. 一台玩家用的手机，装好方舟手游。
+5. 一个游戏里的自建服务器（在开服手机的方舟里开）。
+
+## 二、配置 frps 服务端
+
+### 2.1 安装 frps 0.72.1
+
+在服务器上以 root 执行：
+
+```bash
+cd /tmp
+curl -fLO https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_linux_amd64.tar.gz
+curl -fLO https://github.com/fatedier/frp/releases/download/v0.72.1/frp_sha256_checksums.txt
+sha256sum -c frp_sha256_checksums.txt 2>&1 | grep linux_amd64
+tar xzf frp_0.72.1_linux_amd64.tar.gz
+install -m 755 frp_0.72.1_linux_amd64/frps /usr/local/bin/frps
+frps --version
+```
+
+第一条校验应该输出 `frp_0.72.1_linux_amd64.tar.gz: OK`，最后一条输出 `0.72.1`。
+
+GitHub 拉不下来时，在下载地址前加 `https://gh-proxy.com/` 走镜像再试。
+
+### 2.2 写 `/etc/frp/frps.toml`
+
+```bash
+mkdir -p /etc/frp
+tee /etc/frp/frps.toml > /dev/null <<'EOF'
+bindPort = 7000
+
+auth.token = "把这里换成一串随机字符"
+
+allowPorts = [
+  { single = 7777 },
+  { single = 7877 },
+]
+EOF
+```
+
+三个配置项各自管什么：
+
+| 配置项 | 作用 | 注意 |
+| --- | --- | --- |
+| `bindPort` | frpc 连过来的控制端口 | 云防火墙要放行 TCP 7000 |
+| `auth.token` | 两端共用的口令 | 用 `openssl rand -hex 16` 生成，手机端要一字不差 |
+| `allowPorts` | frps 允许映射的端口白名单 | 不写就是全端口放行；这里只放 7777 和 7877 |
+
+### 2.3 用 systemd 让它常驻
+
+```bash
+tee /etc/systemd/system/frps.service > /dev/null <<'EOF'
+[Unit]
+Description=Frp Server Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nobody
+Restart=on-failure
+RestartSec=5s
+ExecStart=/usr/local/bin/frps -c /etc/frp/frps.toml
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now frps
+systemctl is-active frps
+```
+
+`is-active` 输出 `active` 就是起来了。`Restart=on-failure` 加 `RestartSec=5s` 管进程意外退出后 5 秒自动拉起。
+
+### 2.4 放行云防火墙
+
+到云服务商控制台加三条入站规则：TCP 7000、UDP 7777、UDP 7877。
+
+![云服务器控制台防火墙规则：UDP 7777 备注 ark-主游戏端口、UDP 7877 备注 ark-玩家入口、TCP 7000 备注 frpc-控制端口，三条都是允许](https://img.zhaizz.top/file/blog-website/ark-mobile-frp/02-firewall.png)
+
+主机里的防火墙和云控制台的防火墙是两回事。机器上没装 ufw、iptables 全是 ACCEPT，公网照样可能连不上；控制台这一层没放行，`ss` 里看到端口在听也没用。两边都放行才算通。
+
+改 `frps.toml` 后要 `systemctl restart frps`。重启会让所有在线玩家断几秒，frpc 会自动重连，别在有人玩的时候动。
+
+## 三、配置手机端 frp-Android 客户端
+
+装之前先把手机清干净：装过旧版 frp-Android 或别的 frpc 客户端的，先卸载或停掉，旧的 frpc 配置一并删掉。手机上只留这一套客户端，日志里才不会混进旧连接。
+
+### 3.1 安装 frp-Android v1.3.2
+
+打开 [frp-Android Releases](https://github.com/AceDroidX/frp-Android/releases)，下载 `v1.3.2` 的安装包。这个版本有四个包，按机型挑一个：
+
+| 安装包 | 适用机型 | 大小 |
+| --- | --- | --- |
+| `frp_arm64-v8a_1.3.2.apk` | 近几年的 64 位安卓手机，首选 | 23.5 MB |
+| `frp_armeabi-v7a_1.3.2.apk` | 32 位老机型 | 24.4 MB |
+| `frp_x86_64_1.3.2.apk` | x86_64 设备（模拟器等） | 25 MB |
+| `frp_universal_1.3.2.apk` | 不确定选哪个时用，四种架构都含 | 50.1 MB |
+
+下载完点击安装，系统提示时允许浏览器或文件管理器「安装未知应用」。装好打开 App，先完成「首次使用引导」，一共四项：
+
+- 授予通知权限。后台服务靠前台通知保活，不给会被系统杀掉。
+- 关闭电池优化。点「申请忽略电池优化」，把 frp 加进白名单。
+- 授予存储权限。可选，配置里不引用手机里的证书文件就跳过。
+- 授予本地网络权限。Android 17 及以上才有这一步，不授权 frp 访问不了局域网。
+
+能开的都开完，点「完成」。
+
+### 3.2 新建 frpc 配置
+
+1. 主页右下角点「+」。
+2. 弹窗标题是「选择模板创建配置」，顶部选中 `frpc` 标签。
+3. 任选一个 frpc 模板，比如 `tcp 转发示例`（文件 `1.ssh.toml`）。模板只提供一段初始文本，下一步整份换掉。配置文件会按当前时间自动命名，形如 `2026-12-26 16.55.03.toml`。
+4. 进编辑页后全选删掉模板内容，换成下面这份。
+
+```toml
+# 云服务器 IP
+serverAddr = "YOUR_SERVER_IP"
+# frp 服务监听端口
+serverPort = 7000
+# 身份验证 token（与服务端一致）
+auth.token = "与服务端相同的随机串"
+
+[[proxies]]
+name = "ark-game"
+type = "udp"
+localIP = "127.0.0.1"
+localPort = 7777
+remotePort = 7777
+
+[[proxies]]
+name = "ark-raw"
+type = "udp"
+localIP = "127.0.0.1"
+localPort = 7877
+remotePort = 7877
+```
+
+5. 点「保存」。名字不好认就点「重命名」。
+
+![frp-Android 配置编辑页：标题栏显示 frp for Android - 1.3.2/0.69.0，正文是 ark-game 7777 和 ark-raw 7877 两条 UDP 隧道的 frpc 配置](https://img.zhaizz.top/file/blog-website/ark-mobile-frp/04-config-editor.png)
+
+### 3.3 启动 frpc
+
+回到主页，在 frpc 列表里找到刚建的那条，点右侧开关打开。状态变成「运行中」，通知栏出现「frp 后台服务」的通知。点配置左边的三角，展开日志。
+
+跑通时日志里会有这几行：
+
+```
+... [sub/root.go:201] start frpc service for config file [方舟.toml] with aggregated configuration
+... [client/service.go:308] try to connect to server...
+... [client/service.go:328] [...] login to server success, get run id [...]
+... [proxy/proxy_manager.go:180] [...] proxy added: [ark-game ark-raw]
+... [client/control.go:165] [...] [ark-game] start proxy success
+... [client/control.go:165] [...] [ark-raw] start proxy success
+... [proxy/udp.go:90] [...] [ark-game] incoming a new work connection for udp proxy, <服务器IP>:7000
+```
+
+看到 `login to server success` 和两条 `start proxy success` 才算成功。
+
+![frp-Android 主页：frpc 列表里 方舟.toml 状态运行中，展开的日志显示两条 start proxy success](https://img.zhaizz.top/file/blog-website/ark-mobile-frp/05-running-log.png)
+
+想让手机开机后自己起来：点铅笔进编辑页，打开「自启动开关」，再到「设置 → frp 自启动设置」里打开「开机自启动」，或者按你的习惯开「在打开应用时启动」。
+
+改过配置后点「保存」，再把列表里的开关关掉重开一次，新配置才生效。
+
+### 3.4 让系统别杀掉进程
+
+首次使用引导里已经给了通知权限和电池优化白名单，两项都要保持开着。
+
+国产系统还有自带的耗电管控。在系统设置里找到 frp 的「后台耗电管理」，选「允许后台耗电」这一项（截图里选中的就是它）。选「智能控制后台耗电」或「限制后台耗电」时，应用退到后台会被系统限制，连接随之断开。仓库 README 也记了 ColorOS 16 的例子：在「应用设置 → 耗电管理 → 完全允许后台行为」之后恢复正常。
+
+![系统设置里的后台耗电管理页：frp 应用选中「允许后台耗电」](https://img.zhaizz.top/file/blog-website/ark-mobile-frp/06-autostart.png)
+
+系统把 frp 杀掉时，frps 日志里客户端的 login 和 exit 会反复出现，每次掉线 UDP 监听跟着消失，玩家直接掉线。
+
+方舟本身也照同样思路设成不限制后台，开服期间别让它被系统冻结。
+
+## 四、开服与连接
+
+1. 开服手机打开方舟，进联机菜单点「创建服务器」，进「开服设置」页：**端口选 `7777`**，连接地址填服务器地址。确认 frp-Android 里那条 frpc 配置开关开着、状态是「运行中」。进入游戏后等待几秒，右下角出现聊天按钮代表开服成功。
+
+![方舟手游开服设置页：服务器名称、端口 7777、连接地址、本机地址 wlan0 局域网 IP，右侧有应用、开服、取消按钮](https://img.zhaizz.top/file/blog-website/ark-mobile-frp/07-create-server.png)
+
+2. 玩家手机打开方舟，在联机菜单点「添加服务器」，在弹窗里「地址」`云服务器IP`，点「保存」。然后可以看到服务器延迟,进入游戏即可。
+
+![方舟手游添加服务器弹窗：填写名字和地址，地址里填 云服务器IP:7777，点保存](https://img.zhaizz.top/file/blog-website/ark-mobile-frp/08-join-server.png)
