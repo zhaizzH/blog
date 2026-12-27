@@ -1,0 +1,30 @@
+---
+/**
+ * 本地覆盖版 QRCode。
+ *
+ * 同 MediumZoom：把 cdn.jsdelivr.net 上的 qrcodejs 换成本地 public/vendor 文件，
+ * 避免同步脚本阻塞整页解析；defer 加载完成后在 DOMContentLoaded 里初始化。
+ */
+const { content, class: className, ...props } = Astro.props
+---
+
+<div id='qrcode-container' class={className} {...props}></div>
+
+<script is:inline defer src='/vendor/qrcode.min.js'></script>
+<script is:inline define:vars={{ content }}>
+  const renderContent = content ?? window.location.href
+  function loadQRcode(qrcodeContainer) {
+    if (!qrcodeContainer) throw new Error('qrcode container not found')
+    if (qrcodeContainer.innerHTML !== '') return
+    new QRCode(qrcodeContainer, renderContent)
+  }
+  const qrcodeContainer = document.getElementById('qrcode-container')
+  if (!qrcodeContainer) throw new Error('qrcode container not found')
+  document.addEventListener('DOMContentLoaded', () => loadQRcode(qrcodeContainer))
+</script>
+
+<style>
+  #qrcode-container :global(canvas) {
+    width: 100%;
+  }
+</style>

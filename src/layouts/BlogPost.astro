@@ -2,8 +2,9 @@
 import type { MarkdownHeading } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
-import { MediumZoom } from 'astro-pure/advanced'
 import { ArticleBottom, Hero } from 'astro-pure/components/pages'
+// 本地覆盖版：medium-zoom 改从 public/vendor 加载，不走 jsdelivr
+import MediumZoom from '@/components/advanced/MediumZoom.astro'
 // 本地覆盖版：目录标题
 import TOC from '@/components/pages/TOC.astro'
 import PageLayout from '@/layouts/ContentLayout.astro'

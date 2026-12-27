@@ -4,7 +4,8 @@ import type { CollectionKey, InferEntrySchema } from 'astro:content'
 import config from 'virtual:config'
 
 
-import { QRCode } from 'astro-pure/advanced'
+// 本地覆盖版：qrcodejs 改从 public/vendor 加载，不走 jsdelivr
+import QRCode from '@/components/advanced/QRCode.astro'
 import { cn, getFormattedDate } from 'astro-pure/utils'
 import { Icon } from 'astro-pure/user'
 
